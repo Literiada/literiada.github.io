@@ -1,6 +1,10 @@
 # literiada.github.io
 „Literiada – codzienna gra słowna”.
 
+Wersja 20.3.6 (2026-11-30)
+
+Poprawka 20.3.6: blokada drugiego okna z grą (jedno okno naraz), żeby wynik z innego okna nie nadpisywał zapisu dnia; przycisk „Przejmij grę tutaj”.
+
 Wersja 20.3.4 (2026-11-28)
 
 Poprawka 20.3.4: jasny motyw z własną paletą (ranking, podium, menu), zapasowe kolory dla przeglądarek bez color-mix(), domyślny motyw z systemu (ciemny w przeglądarkach wbudowanych).
