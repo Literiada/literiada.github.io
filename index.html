@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://www.gstatic.com https://www.google.com/recaptcha/; frame-src https://*.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://www.gstatic.com; frame-src https://*.firebaseapp.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Literiada – codzienna gra słowna</title>
 <meta name="description" content="Literiada: 3 hasła dziennie, punkty jak w Scrabble i premia za szybkość. Gra w przeglądarce, bez instalacji.">
 <meta property="og:type" content="website">
@@ -1381,7 +1381,8 @@ async function inviteURL(){let u=FBUID;if(!u){try{u=(await Promise.race([fb(),ne
   return BASE()+(u?'?z='+encodeURIComponent(u):'')}
 const INV_TXT='Gram w Literiadę: codziennie 3 hasła, punkty jak w Scrabble, ranking graczy i pojedynki. Zagrasz ze mną?';
 const isTouch=()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}};
-async function invCount(){try{const {F,db,uid}=await fb();await F.setDoc(F.doc(db,'invsent',uid),{n:F.increment(1),upd:Date.now()},{merge:true})}catch(e){console.warn('licznik zaproszeń',e)}}
+let invLast=0;// v20.4: kilka kliknięć w 2,5 s liczy się jako jedno zaproszenie (limit w regułach)
+async function invCount(){if(Date.now()-invLast<2500)return;invLast=Date.now();try{const {F,db,uid}=await fb();await F.setDoc(F.doc(db,'invsent',uid),{n:F.increment(1),upd:Date.now(),sts:F.serverTimestamp()},{merge:true})}catch(e){console.warn('licznik zaproszeń',e)}}
 async function shareGame(){const url=await inviteURL(),t=INV_TXT+' 👉 '+url;invCount();
   if(isTouch()){try{if(navigator.share)return navigator.share({title:'Literiada',text:t}).catch(()=>{})}catch(e){}}
   try{await navigator.clipboard.writeText(t)}catch(e){}return 'copied'}
@@ -1584,32 +1585,31 @@ function showIab(){const el=$('iab');if(!el||!inApp())return;
 // ---- v13: wspólny ranking i tabela pojedynków (Firebase, logowanie anonimowe)
 const FB_CFG={apiKey:"AIzaSyAM_0VdKyhhi6KoPC2VKZwdhYapYk5yMHA",authDomain:"literiada-80262.firebaseapp.com",projectId:"literiada-80262",storageBucket:"literiada-80262.firebasestorage.app",messagingSenderId:"672966951809",appId:"1:672966951809:web:86c721f8bda822a6d91e80"};
 const FBV='12.18.0';let fbP=null,FBUID=null;
-const APPCHECK_KEY='';// klucz witryny reCAPTCHA v3 (publiczny); pusty = App Check wyłączony
 function fb(){if(window.__FBMOCK)return window.__FBMOCK().then(x=>{FBUID=x.uid;return x});
   if(fbP)return fbP;
   fbP=(async()=>{const B='https://www.gstatic.com/firebasejs/'+FBV+'/';
     const [A,U,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
     const app=A.initializeApp(FB_CFG);
-    if(APPCHECK_KEY){try{const AC=await import(B+'firebase-app-check.js');AC.initializeAppCheck(app,{provider:new AC.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('AppCheck',e)}}
     const auth=U.getAuth(app),db=F.getFirestore(app);
     if(auth.authStateReady)await auth.authStateReady();
     if(!auth.currentUser)await U.signInAnonymously(auth);
     FBUID=auth.currentUser.uid;return {F,db,uid:FBUID}})();
   fbP.catch(()=>{fbP=null});return fbP}
 const rsum=a=>Array.isArray(a)?a.reduce((x,y)=>x+(+y||0),0):0;
-let rankBusy=false,rankAgain=false,rankOk=true;
+let rankBusy=false,rankAgain=false,rankOk=true,rankLast=0;// v20.4: rankLast – czas ostatniego zapisu (reguły wymagają 2 s odstępu)
 async function rankSync(){const nick=store.get('sd2_nick','');if(!nick||RX()||store.get('sd2_moved',0))return;if(rankBusy){rankAgain=true;return}rankBusy=true;
+  {const w=2600-(Date.now()-rankLast);if(w>0)await new Promise(r=>setTimeout(r,w))}
   try{const {F,db,uid}=await fb();const h=store.get('sd2_hist',{}),cut=keyToUTC(todayKey())-62*DAY,days={};let all=0;
     for(const k in h){const s=Math.round(rsum(h[k]));all+=s;if(s>0&&keyToUTC(k)>=cut)days[k]=s}
     const one=(k,v)=>v>0?{[k]:v}:{};
-    await F.setDoc(F.doc(db,'players',uid),{nick,all:Math.round(all),days,dd:one(todayKey(),myVal('d')),ww:one(rkWk(),myVal('w')),mm:one(rkMk(),myVal('m')),sv:one(todayKey(),svMask()),hl:Math.min(100000,Math.max(0,+store.get('sd2_help_n',0)||0)),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now()});RK.cache={};rankOk=true}catch(e){console.warn('ranking',e);rankOk=false}
+    await F.setDoc(F.doc(db,'players',uid),{nick,all:Math.round(all),days,dd:one(todayKey(),myVal('d')),ww:one(rkWk(),myVal('w')),mm:one(rkMk(),myVal('m')),sv:one(todayKey(),svMask()),hl:Math.min(100000,Math.max(0,+store.get('sd2_help_n',0)||0)),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now(),sts:F.serverTimestamp()});RK.cache={};rankOk=true}catch(e){console.warn('ranking',e);rankOk=false}
   if(rankOk){try{const {F,db,uid}=await fb();const one=(k,v)=>v>0?{[k]:v}:{},kv=(k,t)=>Math.round(klVal(k,t));
     const fa=kv('fs','a'),pa=kv('pk','a');
     if(fa>0||pa>0)await F.setDoc(F.doc(db,'klas',uid),{nick,fa,pa,fd:one(todayKey(),kv('fs','d')),fw:one(rkWk(),kv('fs','w')),fm:one(rkMk(),kv('fs','m')),
-      pd:one(todayKey(),kv('pk','d')),pw:one(rkWk(),kv('pk','w')),pm:one(rkMk(),kv('pk','m')),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now()})}
+      pd:one(todayKey(),kv('pk','d')),pw:one(rkWk(),kv('pk','w')),pm:one(rkMk(),kv('pk','m')),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now(),sts:F.serverTimestamp()})}
     catch(e){console.warn('klasyfikacje',e)}}
   if(rankOk&&nick&&Date.now()-NICK_MIG>600000){NICK_MIG=Date.now();nickClaim(nick).then(r=>{if(r==='ok')NICK_MIG=Infinity})}
-  rankBusy=false;if(rankAgain){rankAgain=false;rankSync()}}
+  rankLast=Date.now();rankBusy=false;if(rankAgain){rankAgain=false;rankSync()}}
 async function duelPush(sn,won){try{if(!duel)return;const {F,db,uid}=await fb();
   const id=String(duel.code||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'+uid;
   await F.setDoc(F.doc(db,'duels',id),{au:duel.u||null,an:String(duel.f).slice(0,20),sn:String(sn).slice(0,20),su:uid,res:won?'won':'lost',tries:guesses.length,pts:won?pointsFor(answer,guesses.length):0,ts:Date.now()})}catch(e){console.warn('pojedynek',e)}}
@@ -1714,10 +1714,17 @@ async function showAdminStats(){open(`<div class="step">Statystyki</div><h2>${ic
     const ok={};iv.docs.forEach(d=>{const r=d.data().ref;ok[r]=(ok[r]||0)+1});
     const ids=[...new Set([...Object.keys(sent),...Object.keys(ok)])].sort((a,b)=>(ok[b]||0)-(ok[a]||0)||(sent[b]||0)-(sent[a]||0));
     const tk=todayKey();let today=0;ps.docs.forEach(d=>{if((d.data().days||{})[tk])today++});
+    // v20.4: licznik zapisów z dzisiaj (do wychwycenia nienaturalnych skoków)
+    const wp=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date()),wg=t=>+(wp.find(x=>x.type===t)||{value:0}).value;
+    const mid=Date.now()-((wg('hour')%24)*3600+wg('minute')*60+wg('second'))*1000,sinceMid=x=>(+x||0)>=mid;
+    const duT=ds.docs.filter(d=>sinceMid(d.data().ts)).length,ivT=iv.docs.filter(d=>sinceMid(d.data().ts)).length,upT=ps.docs.filter(d=>sinceMid(d.data().upd)).length;
+    let chT='–',hlT='–';try{const c=async n=>(await F.getCountFromServer(F.query(F.collection(db,n),F.where('dk','==',tk)))).data().count;[chT,hlT]=await Promise.all([c('challenges'),c('helps')])}catch(e){}
     const box=(v,l)=>`<div><b style="font:800 1.6rem var(--display)">${v}</b><span style="display:block;font-size:.78rem;color:var(--muted)">${l}</span></div>`;
     const rows=ids.slice(0,30).map(id=>`<div><span>${esc(nick[id]||'gracz spoza rankingu')}</span><span style="white-space:nowrap">${sent[id]||0} wysł. · <b>${ok[id]||0} udanych</b></span></div>`).join('')||'<p class="sub">Jeszcze nikt nie zapraszał.</p>';
     $('card').innerHTML=`<div class="step">Statystyki</div><h2>${ic('chart',22)} Statystyki Literiady</h2>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center">${box(ps.docs.length,'graczy w rankingu')}${box(today,'grało dziś (z rankingu)')}${box(is.docs.length,'osób, które zapraszały')}${box(sentAll,'kliknięć wysyłki zaproszeń')}${box(iv.docs.length,'udanych zaproszeń')}${box(ds.docs.length,'rozegranych pojedynków')}</div>
+    <p><b>Zapisy dziś</b> <span class="sub">(nagły skok może oznaczać nadużycie)</span></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center">${box(upT,'zapisów wyników graczy')}${box(duT,'wyników pojedynków')}${box(chT,'wyzwań')}${box(hlT,'próśb o pomoc')}${box(ivT,'nowych graczy z zaproszeń')}</div>
     <p><b>Zapraszający</b> <span class="sub">(udane = zaproszony ukończył 1. poziom)</span></p><div class="dlog">${rows}</div>
     <p class="sub">„Kliknięcia Zaproś” liczą kliknięcia przycisków wysyłki (Messenger, WhatsApp, SMS itd.) i polecenia przy jokerze. Nie wiemy, czy wiadomość faktycznie wysłano.</p>
     ${await admPanel()}
@@ -2006,7 +2013,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='20.3.6';
+const VER='20.4';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2176,6 +2183,7 @@ function showWelcome(){open(`${logo()}<h2>Witaj w Literiadzie!</h2>
   <div class="wl"><div><b>1</b><span>Odgadnij 5-literowe słowo w 6 próbach.</span></div><div><b>2</b><span>Kolory podpowiadają: <i style="background:${COL.hit}">zielony</i> litera na swoim miejscu, <i style="background:${COL.near}">żółty</i> litera jest w słowie, <i style="background:${COL.miss}">szary</i> litery nie ma.</span></div><div><b>3</b><span>Codziennie 3 poziomy: każdy kolejny trudniejszy i wyżej punktowany.</span></div></div>
   <div class="actions"><button class="main" id="aClose">Zagraj</button><button id="wFull">Pełna instrukcja</button></div>`);$('wFull').onclick=showHelp}
 function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}</h2><ul class="news">
+  <li><b>Bezpieczeństwo.</b> Dodatkowa ochrona rankingu przed zalewaniem bazy przez boty. Dla graczy nic się nie zmienia.</li>
   <li><b>Większa plansza.</b> Poziomy, zegar, Joker, pomoc i koło ratunkowe są teraz w kolumnie po lewej stronie planszy, więc litery mają więcej miejsca.</li>
   <li><b>Bez przycisku Start.</b> Zegar bonusu rusza po wpisaniu pierwszej litery, jak wcześniej.</li>
   <li><b>Dźwięki zegara bonusu.</b> Cykanie na start, gong co minutę, podwójny gong na ostatnią minutę, tykanie w ostatnich 10 sekundach i dzwonek na koniec. Wyłączysz je w Ustawieniach.</li>

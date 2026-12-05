@@ -26,3 +26,7 @@ Wersja 20.3.1 (2026-11-28)
 Nowości 20.3.1: przycisk Start przed każdym poziomem (zegar rusza po Start), ciemny motyw domyślnie (jasny w Ustawieniach), podpowiedź dla przeglądarek wbudowanych (X, Messenger), wyższy kontrast rankingu i menu.
 
 Wersja 20.3
+
+Wersja 20.4 (2026-12-05)
+
+Bezpieczeństwo: limity tempa zapisów (znacznik czasu serwera, min. 2 s odstępu), licznik zapisów z dzisiaj w statystykach, usunięty nieużywany kod App Check (reCAPTCHA).
