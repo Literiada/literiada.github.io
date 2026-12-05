@@ -626,6 +626,12 @@ body.startp .board{opacity:.25}
 .sumlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:10px 0 6px}.sumlinks button{background:none;border:0;color:var(--ink);text-decoration:underline;font:600 .95rem var(--body);cursor:pointer;padding:4px}
 .wstiles{display:flex;justify-content:center;gap:6px;margin:12px 0}.wstiles i{font-style:normal;width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:var(--hit);color:#fff;font:800 1.5rem var(--display);text-transform:uppercase}
 .wsbox{background:#1e3a8a;border:2px solid #6f9cf0;color:#fff;border-radius:12px;padding:12px;text-align:center;display:flex;flex-direction:column}.wsbox b{font:800 2.4rem var(--display)}
+/* v20.5.1: kolory stonowane o 2 tony */
+.rday.kc-fs{background:#1b170d;border-color:#9e7d3f}.rday.kc-pk{background:#0e1828;border-color:#466c97}.rday.kc-sn{background:#221312;border-color:#94514a}.rday.kc-sp{background:#0d1f25;border-color:#3a7487}
+.pd.p0,.r5.p0{background:#957636;color:#140e04}.pd.p1,.r5.p1{background:#80878d;color:#101315}.pd.p2,.r5.p2{background:#7a553a;color:#f3eee9}
+.rall,.rkt2{background:#957636}.rkt2 .rkg3 button,.rkt2 .sub{color:#140e04!important}.rkgo{color:#d3b06a}
+.nx.c-inv.big{background:#b8692f;border-color:#c99a6a}.nx.c-ch,.nx.c-hlp{background:#957636;border-color:#957636}.nx.p4{background:#22305a;border-color:#4d6aa3}
+.shbig{background:#357a4a}.wtl i{background:#357a4a}.rpts{background:#111c15;border-color:#357a4a}.r5{background:#18281d}
 </style>
 
 <div id="sBelt" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Szerokość menu"></div>
@@ -2184,7 +2190,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='20.5';
+const VER='20.5.1';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2357,6 +2363,7 @@ function showWelcome(){open(`${logo()}<h2>Witaj w Literiadzie!</h2>
   <div class="wl"><div><b>1</b><span>Odgadnij 5-literowe słowo w 6 próbach.</span></div><div><b>2</b><span>Kolory podpowiadają: <i style="background:${COL.hit}">zielony</i> litera na swoim miejscu, <i style="background:${COL.near}">żółty</i> litera jest w słowie, <i style="background:${COL.miss}">szary</i> litery nie ma.</span></div><div><b>3</b><span>Codziennie 3 poziomy: każdy kolejny trudniejszy i wyżej punktowany.</span></div></div>
   <div class="actions"><button class="main" id="aClose">Zagraj</button><button id="wFull">Pełna instrukcja</button></div>`);$('wFull').onclick=showHelp}
 function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}</h2><ul class="news">
+  <li><b>Spokojniejsze kolory.</b> Rankingi i podsumowanie dnia w stonowanych barwach.</li>
   <li><b>Snajperzy 🎯.</b> Nowa klasyfikacja za hasło odgadnięte w 1. lub 2. próbie. Tytuły: Amor, Robin Hood, Wilhelm Tell i Sokole Oko.</li>
   <li><b>Sparingi ⚔️.</b> Jeśli rywal nie odgadnie Twojego hasła z pojedynku albo wyzwania w 6 próbach, punkty za słowo trafiają do Ciebie, za wyzwania z rankingu podwójnie. Osobna klasyfikacja, ranking główny bez zmian.</li>
   <li><b>Ranking dnia.</b> Na górze rankingu codziennie inna klasyfikacja, pod nią ranking punktowy dnia. Pod każdym rankingiem przycisk „Na X”, żeby się pochwalić.</li>
