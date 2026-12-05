@@ -586,6 +586,46 @@ body.startp .board{opacity:.25}
 :root[data-theme="light"] .sgrp.g3 .shdr,:root[data-theme="light"] .sgrp.g3 .sitem svg{color:#176c86}
 :root[data-theme="light"] .sgrp.g4 .shdr,:root[data-theme="light"] .sgrp.g4 .sitem svg{color:#4b5258}
 :root[data-theme="light"] .sgrp.g5 .shdr,:root[data-theme="light"] .sgrp.g5 .sitem svg{color:#5e3fb0}
+
+/* v20.5: Snajperzy i Sparingi, strona główna rankingu, nowe podsumowanie dnia, Słowo tygodnia */
+.rtabs.k2 button[data-rt="sn"]{border-color:#e0685a;background:#3b1714;color:#fff}.rtabs.k2 button[data-rt="sn"][aria-pressed="true"]{background:#c0392b;color:#fff}
+.rtabs.k2 button[data-rt="sp"]{border-color:#29a3c7;background:#0f2f3a;color:#fff}.rtabs.k2 button[data-rt="sp"][aria-pressed="true"]{background:#29a3c7;color:#05212b}
+.rk-sn,.rk-sp{background:#090c0a;border:2px solid;border-radius:12px;padding:12px;margin-top:10px}
+.rk-sn{border-color:#e0685a;--rowc:#e0685a}.rk-sp{border-color:#29a3c7;--rowc:#29a3c7}
+.rk-sn .rtabs.k3{--rbg:#4a1c17;--rbd:#e0685a;--tc:#ffb3a8;--tk:#2b0a06}.rk-sp .rtabs.k3{--rbg:#123b48;--rbd:#29a3c7;--tc:#8fdcf0;--tk:#05212b}
+.rk-sn .sub,.rk-sp .sub{color:#e3eae5}
+.xbar{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;background:#000;color:#fff;border:2px solid #fff;border-radius:9px;padding:6px 10px;font:700 .9rem var(--body);cursor:pointer}
+.rhome{display:flex;flex-direction:column;gap:12px}
+.rday{border:2px solid;border-radius:14px;padding:12px;color:#fff}
+.rday.kc-fs{background:#2a2108;border-color:#f2b84b}.rday.kc-pk{background:#0f2340;border-color:#4a90e2}.rday.kc-sn{background:#3b1714;border-color:#e0685a}.rday.kc-sp{background:#0f2f3a;border-color:#29a3c7}
+.rdh{font-size:.82rem;opacity:.9;margin-bottom:6px}.rdt{display:flex;gap:10px;align-items:center;margin-bottom:4px}.rdt b{display:block;font:800 1.3rem var(--display)}.rdt small{opacity:.85}
+.rdi{width:46px;height:46px;border-radius:50%;background:#fff;color:#111;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.rday .rdd{color:#f1f1f1!important;margin:4px 0 8px}.rdn{text-align:center;font-size:.8rem;opacity:.85;margin-top:8px}
+.pd{display:flex;align-items:center;gap:9px;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:.95rem}
+.pd.p0{background:#d19a12;color:#1a1205}.pd.p1{background:#b8bec4;color:#1b1f22}.pd.p2{background:#b06a32;color:#fff}.pd.me{outline:3px solid #7ee29a}
+.pd .nk{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere}.pd>b{font-size:1.2rem}
+.pd .av{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.75);color:#f0c040;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.pill{display:inline-block;margin-left:6px;font-size:.7rem;padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;font-weight:700;white-space:nowrap}
+.rpts{background:#13281a;border:1.5px solid #3d9b58;border-radius:14px;padding:12px;color:#fff}.rph{margin-bottom:8px}.rph small{opacity:.8}
+.r5{display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:center;padding:7px 10px;border-radius:8px;margin-bottom:5px;background:#1e3a26}
+.r5.p0{background:#d19a12;color:#1a1205}.r5.p1{background:#b8bec4;color:#1b1f22}.r5.p2{background:#b06a32;color:#fff}.r5.me{outline:3px solid #7ee29a}
+.rall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#d19a12;color:#1a1205;border:0;border-radius:10px;padding:12px;font:800 1rem var(--body);cursor:pointer}
+.wtl{display:inline-flex;gap:3px;vertical-align:middle}.wtl i{font-style:normal;display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;border-radius:4px;background:var(--hit);color:#fff;font-weight:800;font-size:.85rem;text-transform:uppercase}
+.bigpts{text-align:center;margin:4px 0 8px}.bigpts b{display:block;font:800 2.2rem var(--display)}.bigpts small{color:var(--muted)}
+.rkt2{background:#d19a12;color:#1a1205;border-radius:12px;padding:10px;margin-bottom:10px}.rkt2 .sub{color:#1a1205!important}
+.rkg3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:8px}.rkg3 button{background:none;border:0;color:#1a1205;cursor:pointer;font-family:var(--body)}
+.rkg3 small{display:block;font-size:.78rem}.rkg3 b{font:800 1.5rem var(--display)}
+.rkgo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#1a1205;color:#f0c040;border:0;border-radius:8px;padding:10px;font:800 1rem var(--body);cursor:pointer}
+.shbig{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 6px;background:var(--hit);color:#fff;border:0;border-radius:10px;padding:13px;font:800 1.05rem var(--body);cursor:pointer}
+.shsheet{display:grid;gap:6px;margin-bottom:10px}.shsheet button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:10px;font:700 .95rem var(--body);cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center}
+.shsheet .shx{background:#000;color:#fff;border:2px solid #fff}
+.nx.c-inv.big{justify-content:center;background:#f57c00;color:#fff;border:2px solid #ffd27a;font-size:1.1rem;padding:14px}.nx.c-inv.big small{color:#fff3e0}
+.nx.c-ch,.nx.c-hlp{background:#d19a12;color:#1a1205;border-color:#d19a12}.nx.c-ch small,.nx.c-hlp small{color:#3a2a05}.nx.c-ch .ico,.nx.c-hlp .ico{color:#1a1205}
+.nx.p4{background:#1e3a8a;border-color:#6f9cf0;color:#fff}.nx.p4 small{color:#dbe6ff}
+.sumlinks button{background:none!important;border:0!important;color:var(--ink)!important;box-shadow:none!important;width:auto!important}
+.sumlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:10px 0 6px}.sumlinks button{background:none;border:0;color:var(--ink);text-decoration:underline;font:600 .95rem var(--body);cursor:pointer;padding:4px}
+.wstiles{display:flex;justify-content:center;gap:6px;margin:12px 0}.wstiles i{font-style:normal;width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:var(--hit);color:#fff;font:800 1.5rem var(--display);text-transform:uppercase}
+.wsbox{background:#1e3a8a;border:2px solid #6f9cf0;color:#fff;border-radius:12px;padding:12px;text-align:center;display:flex;flex-direction:column}.wsbox b{font:800 2.4rem var(--display)}
 </style>
 
 <div id="sBelt" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Szerokość menu"></div>
@@ -686,6 +726,8 @@ const SVG={
   joker:'<path d="M12 2.8l2.4 5.6 6 .6-4.5 4 1.3 6-5.2-3.1-5.2 3.1 1.3-6L3.6 9l6-.6z"/>',
   gift:'<rect x="3.5" y="9.5" width="17" height="11" rx="1.5"/><path d="M2.5 9.5h19v3.5h-19zM12 9.5v11M12 9.5C10 5 5.5 5 5.5 7.5S9 9.5 12 9.5zm0 0c2-4.5 6.5-4.5 6.5-2S15 9.5 12 9.5z"/>',
   del:'<path d="M9 5.5h11v13H9l-6-6.5z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
+  book:'<path d="M4 5.5c3-1.5 5.5-1.5 8 0v14c-2.5-1.5-5-1.5-8 0zM20 5.5c-3-1.5-5.5-1.5-8 0v14c2.5-1.5 5-1.5 8 0z"/>',
   bulb:'<path d="M9 17.5h6M9.8 20.5h4.4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2v1.5h5V16c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
   hglass:'<path d="M6.5 3h11M6.5 21h11M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"/><path d="M9.5 18.5h5"/>',
   bolt:'<path d="M13.5 2.5L5 13.5h6l-1.5 8 8.5-11h-6z" fill="currentColor"/>',
@@ -906,13 +948,19 @@ const SFX=(()=>{let ctx=null,on=store.get('lt_sound',true);
     const sr=c.createBufferSource();sr.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;f.Q.value=q;const g=c.createGain();g.gain.value=vol;sr.connect(f);f.connect(g);g.connect(c.destination);sr.start(c.currentTime+t0)}
   function tk(t0,tock,vol){const f=tock?1900:3200;noiseB(t0,0.035,f,8,vol*3);tone(f,t0,0.045,'sine',vol*0.6)}
   function gong(t0,vol){tone(196,t0,1.6,'sine',vol);tone(396,t0,1.1,'sine',vol*0.5);tone(590,t0,0.7,'sine',vol*0.25)}
+  // v20.5: mocniejsze sygnały – głęboki gong na start, dzwoneczek co minutę, trzask drzwi z kliknięciem zamka na koniec bonusu
+  function noiseF(t0,dur,type,fc,q,vol,pw){const c=ac();if(!c||!on)return;const n=Math.max(1,Math.floor(c.sampleRate*dur)),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,pw||3);
+    const sr=c.createBufferSource();sr.buffer=b;const f=c.createBiquadFilter();f.type=type;f.frequency.value=fc;f.Q.value=q;const g=c.createGain();g.gain.value=vol;sr.connect(f);f.connect(g);g.connect(c.destination);sr.start(c.currentTime+t0)}
+  function deepGong(t0){noiseF(t0,0.12,'bandpass',300,2,0.63);tone(98,t0,4.2,'sine',0.49);tone(147,t0,3.6,'sine',0.25);tone(196,t0,3,'sine',0.32);tone(262,t0,2.4,'sine',0.14);tone(101,t0,4,'sine',0.18)}
+  function ding(t0){tone(1318.5,t0,0.9,'sine',0.25);tone(2637,t0,0.5,'sine',0.08);tone(1975.5,t0,0.6,'triangle',0.06)}
+  function slam(t0){noiseF(t0,0.04,'highpass',2500,0.8,0.56,2);noiseF(t0,0.35,'lowpass',400,0.9,1.26,4);tone(85,t0,0.4,'sine',0.56,45);noiseF(t0+0.16,0.03,'bandpass',3500,6,0.98,2);tone(2400,t0+0.16,0.03,'square',0.06);noiseF(t0+0.21,0.025,'bandpass',2800,6,0.77,2)}
   function alarm(t0){for(let b=0;b<3;b++)for(let i=0;i<10;i++){const t=t0+b*0.55+i*0.045;tone(2300,t,0.026,'square',0.05);tone(3450,t,0.02,'square',0.03)}}
   return{
-    cue(k){if(k==='start'){tk(0,0,0.18);tk(0.22,1,0.18);tk(0.44,0,0.2);tk(0.66,1,0.2)}
-      else if(k==='min'){gong(0,0.2);tk(0.05,0,0.12)}
+    cue(k){if(k==='start'){deepGong(0);[0.9,1.15,1.4,1.65,1.9,2.15].forEach((t,i)=>tk(t,i%2,0.2))}
+      else if(k==='min'){ding(0)}
       else if(k==='last'){gong(0,0.24);gong(0.55,0.2);tk(1.1,0,0.14);tk(1.4,1,0.14)}
       else if(k==='tick')tk(0,0,0.12);else if(k==='tock')tk(0,1,0.12);
-      else if(k==='end'){alarm(0);gong(1.8,0.22)}},
+      else if(k==='end'){slam(0)}},
     unlock(){ac()},
     get on(){return on},
     toggle(){on=!on;store.set('lt_sound',on);if(on)tone(880,0,0.12,'sine',0.15);return on},
@@ -971,8 +1019,9 @@ function submit(){
   if(!won&&guesses.length<maxG()&&s.every(x=>x==='miss'))SFX.none(0.6);
   setTimeout(()=>{busy=false;if(won)finish(true);else if(guesses.length>=maxG()){if(canKolo())offerKolo();else finish(false)}else if(klMsg){toast(klMsg,3200)}else attemptToast()},5*90+450);
 }
+let snGot=null;// v20.5: 'y' = Snajper na tym poziomie, 't' = nowy tytuł
 function finish(won){
-  done=true;
+  done=true;snGot=null;
   let p=0;
   if(mode!=='free'){
     const e=day.t[lvl]?Date.now()-day.t[lvl]:null;day.te[lvl]=e;
@@ -984,14 +1033,17 @@ function finish(won){
     if(won&&lvl===2)day.pts[4]=DAYB+(day.kr.slice(0,3).some(Boolean)?0:CLEANB);
     saveDay();
     const h=store.get('sd2_hist',{});h[curKey()]=day.pts.slice();store.set('sd2_hist',h);
+    if(won&&mode==='day'&&!RX()&&!kolo&&guesses.length<=2){const o=klStore(),dk=curKey(),before=klSum('sn',0,9e15);o.sn[dk]=Math.min(4,(+o.sn[dk]||0)+1);
+      if(guesses.length===1)o.f1[dk]=Math.min(4,(+o.f1[dk]||0)+1);store.set('sd2_klas',o);snGot=klTitle('sn',before+1)!==klTitle('sn',before)?'t':'y'}
     if(mode==='day'){const ot=store.get('sd2_ontime',{});ot[curKey()]=1;const ks=Object.keys(ot).sort();while(ks.length>400)delete ot[ks.shift()];store.set('sd2_ontime',ot)}
-    rankSync();refPush();
+    rankSync();refPush();if(mode==='day'&&lvl<4)wsPush(curKey(),lvl,won,guesses.length);
   }
   if(duel){duelSave({g:guesses,res:won?'won':'lost',pts:won?pointsFor(answer,guesses.length):0});const nk=store.get('sd2_nick','');
-    if(duel.ch){if(nk)duelPush(nk,won);chDone(duel.ch,won)}else if(nk)duelPush(nk,won)}
+    const dn=nk||cleanName(store.get('sd2_duel_name',''),'Gracz');
+    if(duel.ch){duelPush(dn,won);chDone(duel.ch,won)}else duelPush(dn,won)}
   view=null;paint();updTimer();
   if(won)SFX.win(0);else SFX.lose(0);
-  toast(won?['Genialnie!','Wspaniale!','Świetnie!','Brawo!','Nieźle!','Uff, udało się!','Uratowane!'][guesses.length-1]:'Hasło: '+answer.toUpperCase(),2000);
+  toast(won?['Genialnie!','Wspaniale!','Świetnie!','Brawo!','Nieźle!','Uff, udało się!','Uratowane!'][guesses.length-1]+(snGot?' 🎯 '+pick(KL.sn.m)+(snGot==='t'?' Nowy tytuł: '+klTitle('sn',klVal('sn','a')):''):''):'Hasło: '+answer.toUpperCase(),snGot?3200:2000);
   setTimeout(()=>{if(won)confetti(mode==='free'?70:(lvl>=2?240:120));if(popOK())showPop(won,p,()=>showResult(won,p));else showResult(won,p)},900);
 }
 // ---- v20.3.2: okno wyniku (4,5 s) z punktacją i miejscami w rankingu, potem zwykły ekran końcowy
@@ -1154,10 +1206,10 @@ function showStats(){
   const lg=store.get('sd2_log',{});for(const k in lg)lg[k].forEach((r,i)=>{if(r){played[i]++;if(r==='won')won[i]++}});
   const month=new Date(t).toLocaleDateString('pl-PL',{month:'long',timeZone:'UTC'});
   const dayRows=LVA.slice(0,isWknd(curKey())?4:3).map((l,i)=>{const r=day.res[i],g=day.g[i]||[];const w=wordFor(i,curN());
-    const word=r?w:(unlocked(i)?'…':ic('lock',15));const note=r==='won'&&day.kr[i]?'uratowane kołem ratunkowym, 7. próba':r==='won'?(g.length?'odgadnięte w '+g.length+'. próbie':'odgadnięte'):r==='lost'?'nie odgadnięte':unlocked(i)?(g.length?'w trakcie · dotknij, żeby grać':'dotknij, żeby grać'):i===3?'po zakończeniu poziomu 3':'zablokowane';
+    const word=r==='won'?`<span class="wtl">${[...w].map(ch=>`<i>${ch}</i>`).join('')}</span>`:r?w:(unlocked(i)?'…':ic('lock',15));const note=r==='won'&&day.kr[i]?'uratowane kołem ratunkowym, 7. próba':r==='won'?(g.length?'odgadnięte w '+g.length+'. próbie':'odgadnięte'):r==='lost'?'nie odgadnięte':unlocked(i)?(g.length?'w trakcie · dotknij, żeby grać':'dotknij, żeby grać'):i===3?'po zakończeniu poziomu 3':'zablokowane';
     const mini=g.length&&r?`<span class="mini" hidden>${g.map(x=>`<span class="mr">${[...x.w].map((ch,j)=>`<i style="background:${COL[x.s[j]]}">${ch}</i>`).join('')}</span>`).join('')}</span>`:'';
     const act=g.length&&r?` data-tog="${i}" role="button" tabindex="0" aria-expanded="false"`:(!r&&unlocked(i))?` data-play="${i}" role="button" tabindex="0"`:'';
-    return `<div${act} class="${r==='lost'?'lostr':''}"><span class="lvn">${i===3?'P4':'P'+(i+1)}</span><span class="w">${word}<small>${note}${!RX()&&day.te&&day.te[i]!=null&&r?' · '+ic('clock',12)+' '+fmtT(day.te[i])+(day.tb[i]?' (+'+day.tb[i]+')':''):''}${!RX()&&mode==='day'?['fs','pk'].filter(k=>day[k]&&day[k][i]).map(k=>' · '+ic(KL[k].ic,12)+' '+KL[k].ev).join(''):''}</small></span><span class="pt">${RX()?'':(r==='won'&&g.length?(day.kr[i]?'<span style="color:#e5484d">'+ic('ring',18)+'</span>':medal(medalKind(g.length),18)):'')+day.pts[i]+' pkt'}${mini?' <span class="chev">'+ic('chev',16)+'</span>':''}</span>${mini}</div>`}).join('');
+    return `<div${act} class="${r==='lost'?'lostr':''}"><span class="lvn">${i===3?'P4':'P'+(i+1)}</span><span class="w">${word}<small>${note}${!RX()&&day.te&&day.te[i]!=null&&r?' · '+ic('clock',12)+' '+fmtT(day.te[i])+(day.tb[i]?' (+'+day.tb[i]+')':''):''}${!RX()&&mode==='day'?['fs','pk'].filter(k=>day[k]&&day[k][i]).map(k=>' · '+ic(KL[k].ic,12)+' '+KL[k].ev).join('')+(r==='won'&&!day.kr[i]&&g.length&&g.length<=2?' · '+ic('target',12)+' Snajper':''):''}</small></span><span class="pt">${RX()?'':(r==='won'&&g.length?(day.kr[i]?'<span style="color:#e5484d">'+ic('ring',18)+'</span>':medal(medalKind(g.length),18)):'')+day.pts[i]+' pkt'}${mini?' <span class="chev">'+ic('chev',16)+'</span>':''}</span>${mini}</div>`}).join('');
   const boards=day.g.some(x=>x&&x.length)?LVA.map((l,i)=>{const g=day.g[i]||[],r=day.res[i];if(!g.length)return '';const w=wordFor(i,curN());
     return `<div class="bl"><div class="bh"><span>${l.n} · <span class="w">${r?w:'w trakcie'}</span></span><span>${RX()?(r==='won'?(day.kr[i]?'7/6 koło':g.length+'/6'):''):(r==='won'?(day.kr[i]?'<span style="color:#e5484d">'+ic('ring',18)+'</span>':medal(medalKind(g.length),18)):'')+day.pts[i]+' pkt'}</span></div><span class="mini">${g.map(x=>`<span class="mr">${[...x.w].map((ch,j)=>`<i style="background:${COL[x.s[j]]}">${ch}</i>`).join('')}</span>`).join('')}</span></div>`}).join('')
     :'<p class="sub">Plansze z tego dnia nie zostały zapisane: ten dzień rozegrano w starszej wersji gry, która zapamiętywała tylko wynik. Punkty są policzone.</p>';
@@ -1169,28 +1221,35 @@ function showStats(){
   const askRk=!RX()&&mode==='day'&&(done3(day)||(!store.get('sd2_rk_first',false)&&day.res.includes('won')))&&!store.get('sd2_nick','')&&!store.get('sd2_rk_never',false)&&store.get('sd2_rk_ask','')!==todayKey();
   const rkInv=askRk?`<div class="rjoin" id="rkInv"><b>${ic('trophy',18)} Sprawdź swoje miejsce w rankingu!</b><span style="font-size:.85rem">Dziś masz ${day.pts.reduce((a,b)=>a+b,0)} pkt. Podaj pseudonim, a Twoje punkty trafią do wspólnego rankingu graczy. Bez maila i hasła.</span><input id="rIn" maxlength="20" placeholder="np. Radek z Pręgowa" autocomplete="off"><button id="rJoin">Dołącz do rankingu</button><span class="dbad" id="rErr" hidden></span><span style="display:flex;justify-content:space-between;gap:8px"><button class="linkbtn" id="rkLater" style="padding:0;color:#0b3d22">Nie teraz</button><button class="linkbtn" id="rkNever" style="padding:0;color:#0b3d22">Nie pytaj więcej</button></span></div>`:'';
   const nextB=mode==='day'&&allDone?nextBox(pend):'';
-  const extraB=nextB?'':`${p4b}<button class="invbtn" id="aInv">${ic('send',18)} Zaproś znajomych do gry</button><button class="rkbtn" id="aRank">${ic('trophy',18)} Ranking graczy</button><button class="duelbtn" id="aDuel">${ic('fencer',18)} Wyzwij znajomego na pojedynek</button>`;
-  open(`${logo()}<div class="step">${mode==='arch'?'Archiwum · ':''}Strona 4 z 4 · Podsumowanie</div><h2>${mode==='arch'?'Dzień '+shortDate(archKey):'Podsumowanie dnia'}</h2>${rkInv}
-  ${day.g.some(x=>x&&x.length)?'<p class="sub">Dotknij paska poziomu, żeby rozwinąć jego planszę.</p>':''}<div class="daysum">${dayRows}${bonusRow}</div>
-  ${RX()?'<div class="relaxnote">🌿 Grasz na luzie: bez zegara, punktów i rankingu. Wyłączysz to w menu ☰.</div>':''}<div class="total ptsblock"><span>${mode==='arch'?'Ten dzień razem':'Dziś razem'}</span><span>${day.pts.reduce((a,b)=>a+b,0)} pkt</span></div>
-  ${mode==='day'&&streakN()?`<div class="streak"><span style="font-size:1.6rem;line-height:1">🔥</span><span><b>${dniPL(streakN())} z rzędu</b><small>${streakN()>=2?'Nie przerywaj serii, jutro nowe hasła.':'Wróć jutro, żeby zacząć serię.'}</small></span></div>`:''}
-  ${mode==='day'&&!RX()&&store.get('sd2_nick','')&&!store.get('sd2_moved',0)&&day.res.some(Boolean)?'<div id="rkTile" class="rkt"><b>'+ic('trophy',18)+' Twoje miejsca w rankingu</b><span class="sub">Sprawdzam…</span></div>':''}
-  ${day.res.some(Boolean)?shareBtns('S'):''}
-  ${nextB}${extraB}<div class="actions"><button class="menub" id="aMenu">${ic('menu',16)} Menu</button>${anyB?'<button id="aBoards">Zobacz plansze</button>':''}${!allDone?'<button id="aBack">Wróć do gry</button>':''}<button id="aArch">${ic('cal',16)} Archiwum${pend?' ('+pend+')':''}</button></div>
+  const extraB=nextB?'':`${p4b}<button class="nx c-inv big" id="aInv">${ic('send',24)}<span>Zaproś znajomego</span></button>`;
+  open(`${logo()}<div class="step">${mode==='arch'?'Archiwum · ':''}Strona 4 z 4 · Podsumowanie</div><h2>${mode==='arch'?'Dzień '+shortDate(archKey):'Twój dzień'}</h2>${rkInv}
+  ${RX()?'':`<div class="bigpts ptsblock"><b>${day.pts.reduce((a,b)=>a+b,0)} pkt</b><small>${mode==='arch'?'ten dzień razem':'dziś razem'}${mode==='day'&&streakN()?' · 🔥 seria: '+dniPL(streakN()):''}${!RX()&&day.pts[4]?' · bonus dnia +'+day.pts[4]:''}</small></div>`}
+  ${mode==='day'&&!RX()&&store.get('sd2_nick','')&&!store.get('sd2_moved',0)&&day.res.some(Boolean)?'<div id="rkTile" class="rkt2"><span class="sub">Sprawdzam miejsca w rankingu…</span></div>':''}
+  <div class="daysum">${dayRows}${bonusRow}</div>
+  ${RX()?'<div class="relaxnote">🌿 Grasz na luzie: bez zegara, punktów i rankingu. Wyłączysz to w menu ☰.</div>':''}
+  ${day.res.some(Boolean)?`<button class="shbig" id="aShrS">${ic('send',18)} Udostępnij wynik</button><div class="shsheet" id="shSheet" hidden><button id="shX" class="shx"><span style="font-weight:800">𝕏</span> Na X</button><button id="shC">${ic('copy',16)} Kopiuj wynik</button><button id="shO">${ic('send',16)} Inne aplikacje</button><button id="shR" hidden>${ic('trophy',16)} Pochwal się miejscem</button></div>`:''}
+  ${nextB}${extraB}
+  <div class="sumlinks">${!allDone?'<button id="aBack">Wróć do gry</button>':''}${anyB?'<button id="aBoards">Plansze</button>':''}<button id="aArch">Archiwum${pend?' ('+pend+')':''}</button><button id="aStat">Statystyki</button><button id="aTrain">Trening</button><button id="aMenu">Menu</button></div>
   <div class="boards" id="boards" hidden>${boards}</div>
   ${pend?`<p class="sub">Zaległe dni w archiwum: <b>${pend}</b>. Możesz je nadrobić, punkty liczą się do dnia, którego dotyczą.</p>`:''}
-  <h2 class="ptsblock">Twoje punkty</h2>
+  <div id="statBox" hidden>  <h2 class="ptsblock">Twoje punkty</h2>
   <div class="stats ptsblock"><div><b>${sumRange(h,t,t)}</b><span>dziś</span></div><div><b>${sumRange(h,wFrom,wFrom+6*DAY)}</b><span>ten tydzień</span></div><div><b>${sumRange(h,mFrom,t)}</b><span>${month}</span></div><div><b>${all}</b><span>łącznie</span></div></div>
   <div class="week ptsblock">${days.map((d,i)=>{const s=sumP(d.p);return `<div>${s||''}<i style="height:${s/mx*80}%">${d.p.map((p,j)=>p?`<s class="c${j+1}" style="height:${p/s*100}%"></s>`:'').join('')}</i>${names[i]}</div>`}).join('')}</div>
   <div class="legend ptsblock"><span style="--c:var(--hit)">Poziom 1</span><span style="--c:var(--near)">Poziom 2</span><span style="--c:var(--ink)">Poziom 3</span>${played[3]?'<span style="--c:#8b5cf6">Niespodzianka</span>':''}${Object.values(h).some(a=>Array.isArray(a)&&a[4])?'<span style="--c:#3b82f6">Bonus dnia</span>':''}</div>
   <div class="lvres">${LVA.map((l,i)=>i===3&&!played[3]?'':`<div><span>${l.n} (${l.r})</span><b>${won[i]} z ${played[i]} odgadniętych</b></div>`).join('')}${(+store.get('sd2_kola',0)||0)?`<div><span>Koło ratunkowe</span><b>użyte ${razy(+store.get('sd2_kola',0))}</b></div>`:''}${(+store.get('sd2_help_n',0)||0)?`<div><span>Pomocna dłoń ${HI}</span><b>pomogłeś ${razy(+store.get('sd2_help_n',0))}</b></div>`:''}</div>
   <p class="sub">Tydzień liczony od poniedziałku. Wyniki zapisują się w tej przeglądarce. Przeniesiesz je na inne urządzenie w menu: Przenieś wyniki.</p>
-  <h2>Trening</h2>${trainPicker()}`);
-  bindTrain();
-  bindShare('S');rkTileFill();
-  if($('aBoards'))$('aBoards').onclick=()=>{const b=$('boards');b.hidden=!b.hidden;$('aBoards').textContent=b.hidden?'Zobacz plansze':'Ukryj plansze';if(!b.hidden)b.scrollIntoView({behavior:'smooth',block:'nearest'})};
+</div>
+  <div id="trainBox" hidden>${trainPicker()}</div>`);
+  bindTrain();rkTileFill();
+  if($('aShrS')){const fix=f=>()=>{const m=mode;if(m==='free'&&!duel)mode='day';f();mode=m};
+    $('aShrS').onclick=()=>{const sh=$('shSheet');sh.hidden=!sh.hidden};$('shX').onclick=fix(shareX);$('shC').onclick=fix(()=>copy(shareText()));
+    $('shO').onclick=fix(()=>{const t=shareText();try{if(navigator.share){navigator.share({text:t}).catch(()=>{});return}}catch(e){}copy(t)});
+    $('shR').onclick=()=>{if(RK.tileText)xGo(RK.tileText)}}
+  const tog=(id,bid)=>{const b=$(id);b.hidden=!b.hidden;if(!b.hidden)b.scrollIntoView({behavior:'smooth',block:'nearest'})};
+  if($('aStat'))$('aStat').onclick=()=>tog('statBox');if($('aTrain'))$('aTrain').onclick=()=>tog('trainBox');
+  if($('aBoards'))$('aBoards').onclick=()=>tog('boards');
   if($('aBack'))$('aBack').onclick=()=>{close();if(mode==='free')setMode('day')};
-  $('aArch').onclick=showArchive;$('aMenu').onclick=()=>sideSet(true);
+  $('aArch').onclick=showArchive;$('aMenu').onclick=()=>sideSet(true);if($('aInv')&&!nextB)$('aInv').onclick=()=>inviteFriends();
   if($('aDuel'))$('aDuel').onclick=showDuel;if($('aRank'))$('aRank').onclick=()=>showRanking();if($('aInv'))$('aInv').onclick=()=>inviteFriends();
   if(nextB)bindNext();
   if($('rkInv')){store.set('sd2_rk_first',true);
@@ -1286,10 +1345,17 @@ const KL={fs:{ev:'Błysk geniuszu',rk:'Sigmy',ic:'bulb',e:'💡',t:['Iskra','Pet
     m:['Ledwo start, a już 3 zielone!','Kawa jeszcze nie wystygła, a tu 3 zielone!','Pełna sigma: od razu do roboty!']},
   pk:{ev:'Za pięć dwunasta',rk:'Prokrastynatorzy',ic:'hglass',e:'⏳',t:['Odkładacz','Kunktator','Mistrz Mañany','Wielki Prokrastynator'],
     m:['Zdążone jak student przed sesją 😅','Termin to tylko sugestia, prawda?','Najlepsze pomysły przychodzą na końcu!']}};
+// v20.5: Snajperzy – hasło odgadnięte w 1. lub 2. próbie (gra dnia, bez koła, bez gry na luzie)
+KL.sn={ev:'Snajper',rk:'Snajperzy',ic:'target',e:'🎯',t:['Amor','Robin Hood','Wilhelm Tell','Sokole Oko'],m:['Strzał w dziesiątkę!','Prosto w środek tarczy!','Celne oko!']};
+// v20.5: Sparingi – punkty dla autora hasła z pojedynku (×1) albo wyzwania (×2), którego rywal nie odgadł w 6 próbach
+KL.sp={ev:'Sparing',rk:'Sparingi',ic:'swords',e:'⚔️',t:['Kadet','Szermierz','Muszkieter','Mistrz Szpady'],prog:[10,100,250,500],unit:'pkt'};
 const KL_PROG=[1,10,25,50],KL_MIN=3,KL_WIN=60000;
-const klTitle=(k,n)=>{let t='';KL_PROG.forEach((p,i)=>{if(n>=p)t=KL[k].t[i]});return t};
-function klStore(){const o=store.get('sd2_klas',{});if(!o||typeof o!=='object')return {fs:{},pk:{}};o.fs=o.fs&&typeof o.fs==='object'?o.fs:{};o.pk=o.pk&&typeof o.pk==='object'?o.pk:{};return o}
-function klSum(k,a,b){const o=klStore()[k];let n=0;for(const x in o){const t=keyToUTC(x);if(t>=a&&t<=b)n+=Math.max(0,Math.min(4,+o[x]||0))}return n}
+const KL_ALL=['fs','pk','sn','sp'],KL_PFX={fs:'f',pk:'p',sn:'s',sp:'r'};
+const klTitle=(k,n)=>{let t='';(KL[k].prog||KL_PROG).forEach((p,i)=>{if(n>=p)t=KL[k].t[i]});return t};
+function klStore(){let o=store.get('sd2_klas',{});if(!o||typeof o!=='object')o={};for(const k of ['fs','pk','sn','f1'])o[k]=o[k]&&typeof o[k]==='object'?o[k]:{};return o}
+// Sparingi liczy telefon autora z wyników w bazie (pojedynki i wyzwania); zapis lokalny: d = punkty wg dnia, n/c = rozegrane pojedynki/wyzwania, x = sparingi z graczami spoza rankingu
+function spStore(){const o=store.get('sd2_spar',{});return {d:o&&o.d&&typeof o.d==='object'?o.d:{},n:+(o&&o.n)||0,c:+(o&&o.c)||0,x:+(o&&o.x)||0,ts:+(o&&o.ts)||0}}
+function klSum(k,a,b){const sp=k==='sp',o=sp?spStore().d:klStore()[k];let n=0;for(const x in o){const t=keyToUTC(x);if(t>=a&&t<=b)n+=sp?Math.max(0,+o[x]||0):Math.max(0,Math.min(4,+o[x]||0))}return n}
 function klVal(k,tab){if(tab==='a')return klSum(k,0,9e15);const [a,b]=rankRange(tab);return klSum(k,a,b)}
 // wywoływane po każdej próbie: zwraca listę zdobytych dziś zaliczeń (np. ['fs'])
 function klCheck(s){const got=[];
@@ -1475,7 +1541,7 @@ function showDuel(){fb().catch(()=>{});
     try{if(navigator.share)navigator.share({title:'Pojedynek w Literiadzie',text,url}).catch(()=>{})}catch(e){}};
   setTimeout(()=>{(name?wi:$('dFrom')).focus()},50)}
 // ---- Pojedynek: odesłanie wyniku autorowi zagadki (#r=...)
-function sendResult(won){const n=($('rName').value.trim()||'Znajomy').slice(0,20);store.set('sd2_duel_name',n);duelPush(n,won);
+function sendResult(won){const n=($('rName').value.trim()||'Znajomy').slice(0,20);store.set('sd2_duel_name',n);
   const pts=won?pointsFor(answer,guesses.length):0;
   const url=BASE()+'#r='+encObj({w:answer,a:duel.f,n,g:guesses.map(x=>x.w),res:won?'won':'lost',pts});
   const text=n+' odsyła wynik pojedynku w Literiadzie: '+(won?'odgadnięte w '+guesses.length+'. próbie!':'tym razem bez trafienia.')+' Otwórz link, żeby zobaczyć planszę.';
@@ -1596,6 +1662,50 @@ function fb(){if(window.__FBMOCK)return window.__FBMOCK().then(x=>{FBUID=x.uid;r
     FBUID=auth.currentUser.uid;return {F,db,uid:FBUID}})();
   fbP.catch(()=>{fbP=null});return fbP}
 const rsum=a=>Array.isArray(a)?a.reduce((x,y)=>x+(+y||0),0):0;
+// v20.5: statystyka haseł (do Słowa tygodnia i miesiąca): wstat/{dzień}_{poziom} = {n: grało, w: odgadło, t: suma prób}
+async function wsPush(dk,lv,won,tries){try{const key='ws_'+dk+'_'+lv,sent=store.get('sd2_ws',{});if(sent[key])return;
+  const {F,db}=await fb();await F.setDoc(F.doc(db,'wstat',dk+'_'+lv),{n:F.increment(1),w:F.increment(won?1:0),t:F.increment(Math.max(1,Math.min(7,tries)))},{merge:true});
+  sent[key]=1;const ks=Object.keys(sent).sort();while(ks.length>60)delete sent[ks.shift()];store.set('sd2_ws',sent)}catch(e){console.warn('statystyka haseł',e)}}
+const dkN=dk=>Math.round((keyToUTC(dk)-START)/DAY);
+// najtrudniejsze hasło w okresie [a,b] (klucze dni): najniższy odsetek odgadnięć przy min. 2 grających, przy remisie więcej prób
+async function wsHardest(a,b){const {F,db}=await fb();
+  const q=await F.getDocs(F.query(F.collection(db,'wstat'),F.where(F.documentId(),'>=',a+'_0'),F.where(F.documentId(),'<=',b+'_9'),F.limit(200)));
+  let best=null,players=0;
+  q.docs.forEach(d=>{const m=d.id.match(/^(\d{4}-\d{2}-\d{2})_([0-3])$/);if(!m)return;const r=d.data(),n=+r.n||0,w=+r.w||0,t=+r.t||0;if(n<2)return;
+    players=Math.max(players,n);const x={dk:m[1],lv:+m[2],n,w,rate:w/n,avg:t/n,word:wordFor(+m[2],dkN(m[1]))};
+    if(!best||x.rate<best.rate||(x.rate===best.rate&&x.avg>best.avg))best=x});
+  return best}
+function wsRange(kind){const t=keyToUTC(todayKey());if(kind==='w')return [utcToKey(t-7*DAY),utcToKey(t-DAY)];
+  const d=new Date(t);const a=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1),b=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)-DAY;return [utcToKey(a),utcToKey(b)]}
+const wsName=kind=>kind==='w'?'Słowo tygodnia':'Słowo miesiąca';
+function wsText(kind,x){const pct=Math.round(x.rate*100);
+  return `${wsName(kind)} w Literiadzie: ${x.word.toUpperCase()} 📖\nOdgadło je ${pct}% graczy, średnio w ${x.avg.toFixed(1).replace('.',',')} próby.\nZnasz je? Nowe hasła codziennie 👉 literiada.github.io @Literiada`}
+async function showWordCard(kind){open(`<div class="step">${wsName(kind)}</div><h2>${ic('book',24)} ${wsName(kind)}</h2><p class="sub">Liczę…</p><div class="actions"><button id="aClose">Zamknij</button></div>`);
+  let x=null;try{const [a,b]=wsRange(kind);x=await wsHardest(a,b)}catch(e){console.warn('słowo',e)}
+  if($('ov').hidden||!$('card').innerHTML.includes(wsName(kind)))return;
+  if(!x){$('card').innerHTML=`<div class="step">${wsName(kind)}</div><h2>${ic('book',24)} ${wsName(kind)}</h2><p>Za mało danych, żeby wybrać ${kind==='w'?'słowo tygodnia':'słowo miesiąca'}. Statystyka haseł zbiera się od wersji 20.5.</p><div class="actions"><button id="aClose">Zamknij</button></div>`;$('aClose').onclick=close;return}
+  const pct=Math.round(x.rate*100),[a,b]=wsRange(kind);
+  $('card').innerHTML=`<div class="step">${wsName(kind)} · ${shortDate(a)}–${shortDate(b)}</div><h2>${ic('book',24)} ${wsName(kind)}</h2>
+  <div class="wstiles">${[...x.word].map(ch=>`<i>${ch}</i>`).join('')}</div>
+  <div class="wsbox"><span>Odgadło je</span><b>${pct}%</b><span>graczy (${x.w} z ${x.n}), średnio w ${x.avg.toFixed(1).replace('.',',')} próby</span></div>
+  <p class="sub">Najtrudniejsze hasło ${kind==='w'?'minionego tygodnia':'minionego miesiąca'}: ${LVA[x.lv].n}, ${shortDate(x.dk)}.</p>
+  <button class="xbar" id="wsX"><span style="font-weight:800">𝕏</span> Na X</button><div class="actions"><button id="aClose">Zamknij</button></div>`;
+  $('aClose').onclick=close;const t=wsText(kind,x);$('wsX').onclick=()=>{const u='https://x.com/intent/post?text='+encodeURIComponent(t);try{extOpen(u)}catch(e){location.href=u}}}
+// karta pokazuje się raz: w niedzielę (tydzień) i 1. dnia miesiąca (miesiąc)
+function wsDue(){const tk=todayKey(),seen=store.get('sd2_ws_seen','');if(seen===tk)return null;
+  if(tk.slice(8)==='01')return 'm';if(new Date(keyToUTC(tk)).getUTCDay()===0)return 'w';return null}
+// v20.5: Sparingi – telefon autora zbiera z bazy wyniki swoich pojedynków (au) i wyzwań (fu), najwyżej co 10 minut
+const msKey=t=>new Date(+t||0).toLocaleDateString('en-CA',{timeZone:'Europe/Warsaw'});
+async function spSync(force){const o=spStore();if(!force&&Date.now()-o.ts<600000)return o;
+  try{const {F,db,uid}=await fb();
+    const [ds,cs]=await Promise.all([F.getDocs(F.query(F.collection(db,'duels'),F.where('au','==',uid),F.limit(400))),F.getDocs(F.query(F.collection(db,'challenges'),F.where('fu','==',uid),F.limit(300)))]);
+    const d={};let n=0,c=0,x=0;const ranked=new Set();
+    try{(RK.rows||[]).forEach(r=>ranked.add(r.nick))}catch(e){}
+    for(const q of ds.docs){const r=q.data();if(/^c.*_\d{4}-\d{2}-\d{2}_[^_]+$/.test(String(q.id)))continue;n++;
+      if(r.res==='lost'&&(+r.tries||0)>=6&&Number.isInteger(r.v)&&r.v>0&&r.v<=60){const k=msKey(r.ts);d[k]=(d[k]||0)+r.v;if(r.sn&&ranked.size&&!ranked.has(r.sn))x++}}
+    for(const q of cs.docs){const r=q.data();if(r.st!=='done')continue;c++;
+      if(r.res==='lost'&&(+r.tries||0)>=6&&typeof r.w==='string'){const k=msKey(r.upd||r.ts);d[k]=(d[k]||0)+val(r.w)*2}}
+    const out={d,n,c,x,ts:Date.now()};store.set('sd2_spar',out);return spStore()}catch(e){console.warn('sparingi',e);return o}}
 let rankBusy=false,rankAgain=false,rankOk=true,rankLast=0;// v20.4: rankLast – czas ostatniego zapisu (reguły wymagają 2 s odstępu)
 async function rankSync(){const nick=store.get('sd2_nick','');if(!nick||RX()||store.get('sd2_moved',0))return;if(rankBusy){rankAgain=true;return}rankBusy=true;
   {const w=2600-(Date.now()-rankLast);if(w>0)await new Promise(r=>setTimeout(r,w))}
@@ -1604,15 +1714,19 @@ async function rankSync(){const nick=store.get('sd2_nick','');if(!nick||RX()||st
     const one=(k,v)=>v>0?{[k]:v}:{};
     await F.setDoc(F.doc(db,'players',uid),{nick,all:Math.round(all),days,dd:one(todayKey(),myVal('d')),ww:one(rkWk(),myVal('w')),mm:one(rkMk(),myVal('m')),sv:one(todayKey(),svMask()),hl:Math.min(100000,Math.max(0,+store.get('sd2_help_n',0)||0)),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now(),sts:F.serverTimestamp()});RK.cache={};rankOk=true}catch(e){console.warn('ranking',e);rankOk=false}
   if(rankOk){try{const {F,db,uid}=await fb();const one=(k,v)=>v>0?{[k]:v}:{},kv=(k,t)=>Math.round(klVal(k,t));
-    const fa=kv('fs','a'),pa=kv('pk','a');
-    if(fa>0||pa>0)await F.setDoc(F.doc(db,'klas',uid),{nick,fa,pa,fd:one(todayKey(),kv('fs','d')),fw:one(rkWk(),kv('fs','w')),fm:one(rkMk(),kv('fs','m')),
-      pd:one(todayKey(),kv('pk','d')),pw:one(rkWk(),kv('pk','w')),pm:one(rkMk(),kv('pk','m')),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now(),sts:F.serverTimestamp()})}
+    const sp=await spSync();const fa=kv('fs','a'),pa=kv('pk','a'),sa=kv('sn','a'),ra=kv('sp','a');
+    const f1=(()=>{const o=klStore().f1;let a=0,m=0;const mk=rkMk();for(const k in o){a+=+o[k]||0;if(k.slice(0,7)===mk)m+=+o[k]||0}return {a,m}})();
+    if(fa>0||pa>0||sa>0||ra>0||sp.n>0||sp.c>0)await F.setDoc(F.doc(db,'klas',uid),{nick,fa,pa,fd:one(todayKey(),kv('fs','d')),fw:one(rkWk(),kv('fs','w')),fm:one(rkMk(),kv('fs','m')),
+      pd:one(todayKey(),kv('pk','d')),pw:one(rkWk(),kv('pk','w')),pm:one(rkMk(),kv('pk','m')),
+      sa,sd:one(todayKey(),kv('sn','d')),sw:one(rkWk(),kv('sn','w')),sm:one(rkMk(),kv('sn','m')),
+      ra,rd:one(todayKey(),kv('sp','d')),rw:one(rkWk(),kv('sp','w')),rm:one(rkMk(),kv('sp','m')),rn:Math.min(1e6,sp.n),rc:Math.min(1e6,sp.c),rx:Math.min(1e6,sp.x),
+      f1a:Math.min(1e5,f1.a),f1m:one(rkMk(),Math.min(124,f1.m)),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now(),sts:F.serverTimestamp()})}
     catch(e){console.warn('klasyfikacje',e)}}
   if(rankOk&&nick&&Date.now()-NICK_MIG>600000){NICK_MIG=Date.now();nickClaim(nick).then(r=>{if(r==='ok')NICK_MIG=Infinity})}
   rankLast=Date.now();rankBusy=false;if(rankAgain){rankAgain=false;rankSync()}}
 async function duelPush(sn,won){try{if(!duel)return;const {F,db,uid}=await fb();
   const id=String(duel.code||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'+uid;
-  await F.setDoc(F.doc(db,'duels',id),{au:duel.u||null,an:String(duel.f).slice(0,20),sn:String(sn).slice(0,20),su:uid,res:won?'won':'lost',tries:guesses.length,pts:won?pointsFor(answer,guesses.length):0,ts:Date.now()})}catch(e){console.warn('pojedynek',e)}}
+  await F.setDoc(F.doc(db,'duels',id),{au:duel.u||null,an:String(duel.f).slice(0,20),sn:String(sn).slice(0,20),su:uid,res:won?'won':'lost',tries:guesses.length,pts:won?pointsFor(answer,guesses.length):0,...(!won&&guesses.length>=6?{v:val(answer)}:{}),ts:Date.now()})}catch(e){console.warn('pojedynek',e)}}
 let RK={tab:'d',rows:null,duels:null,mine:null,err:null,cache:{},cnt:null,mePos:null,offTs:0,adj:null,adjTs:0};
 // v19.1: po przeniesieniu wyników nowe urządzenie zapisuje prev = stare urządzenie; starszy z pary znika z listy
 function dedupPrev(rows){const by={};rows.forEach(r=>by[r.id]=r);const hide=new Set();rows.forEach(r=>{const o=r.prev&&by[r.prev];if(o&&o.id!==r.id&&(+o.upd||0)<=(+r.upd||0))hide.add(o.id)});return rows.filter(r=>!hide.has(r.id))}
@@ -1628,21 +1742,21 @@ function rankVal(r,tab){if(tab==='a')return (+r.all||0)+(RK.adj&&+RK.adj[r.id]||
 function myVal(tab){const h=store.get('sd2_hist',{});if(tab==='a')return Math.round(sumRange(h,0,9e15));const [a,b]=rankRange(tab);return Math.round(sumRange(h,a,b))}
 function rankHTML(){const tab=RK.tab,nick=store.get('sd2_nick','');
   const tabs=[['d','Dziś'],['w','Tydzień'],['m',new Date(keyToUTC(todayKey())).toLocaleDateString('pl-PL',{month:'long',timeZone:'UTC'})],['a','Łącznie'],['p','Pojedynki']].map(([k,l])=>`<button data-rt="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')
-    +'</div><div class="rtabs k2">'+[['fs',ic('bulb',13)+' Sigmy'],['pk',ic('hglass',13)+' Prokrastynatorzy']].map(([k,l])=>`<button data-rt="${k}" aria-pressed="${tab===k}">${l}</button>`).join('');
-  const isK=tab==='fs'||tab==='pk',kp=RK.kp||'a';
+    +'</div><div class="rtabs k2">'+[['fs',ic('bulb',13)+' Sigmy'],['pk',ic('hglass',13)+' Prokrastynatorzy'],['sn',ic('target',13)+' Snajperzy'],['sp',ic('swords',13)+' Sparingi']].map(([k,l])=>`<button data-rt="${k}" aria-pressed="${tab===k}">${l}</button>`).join('');
+  if(tab==='h')return rankHomeHTML();
+  const isK=KL_ALL.includes(tab),kp=RK.kp||'a';
   let body='';
   if(RK.err)body=`<p class="dbad">Ranking jest chwilowo niedostępny. Sprawdź połączenie z internetem i spróbuj ponownie.</p><div class="actions"><button id="rRetry">Spróbuj ponownie</button></div>`;
   else if(!RK.rows)body='<p class="sub">Wczytuję ranking…</p>';
   else if(isK){
     const per=[['d','Dziś'],['w','Tydzień'],['m','Miesiąc'],['a','Łącznie']].map(([k,l])=>`<button data-kp="${k}" aria-pressed="${kp===k}">${l}</button>`).join('');
-    const f=tab==='fs'?{a:'fa',d:'fd',w:'fw',m:'fm'}:{a:'pa',d:'pd',w:'pw',m:'pm'},key=kp==='d'?todayKey():kp==='w'?rkWk():kp==='m'?rkMk():null;
-    const v=r=>kp==='a'?(+r[f.a]||0):(+((r[f[kp]]||{})[key])||0);
-    const list=RK.rows.map(r=>({id:r.id,nick:r.nick||'?',v:v(r),n:+r[f.a]||0})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v).slice(0,50);
-    const row=(r,i)=>`<div class="${r.id===FBUID?'me':''}"><span class="pos">${i<3?medal(['gold','silver','bronze'][i],22):i+1}</span><span class="nk">${esc(r.nick)}${admB(r.id)}<span class="ktitle">${esc(klTitle(tab,r.n))}</span></span><span class="pt">${r.v}×</span></div>`;
+    const list=klList(tab,kp,50),u=KL[tab].unit?' pkt':'×';
+    const row=(r,i)=>`<div class="${r.id===FBUID?'me':''}"><span class="pos">${i<3?medal(['gold','silver','bronze'][i],22):i+1}</span><span class="nk">${esc(r.nick)}${admB(r.id)}<span class="ktitle">${esc(klTitle(tab,r.n))}${tab==='sp'?' · 🤺 '+r.rn+' · ⚔️ '+r.rc:''}</span></span><span class="pt">${r.v}${u}</span></div>`;
     const myN=klVal(tab,'a');
-    body=`<p class="sub">${ic(KL[tab].ic,14)} <b>${KL[tab].ev}</b>: co najmniej 3 zielone litery w ${tab==='fs'?'pierwszej minucie poziomu':'ostatniej minucie czasu z bonusem'}. ${tab==='fs'?' Sigma to ktoś, kto od razu bierze się do roboty.':''} Osobna klasyfikacja, nie dolicza punktów do rankingu głównego.</p><div class="rtabs k3">${per}</div>`
+    body=`<p class="sub">${klDesc(tab)} Osobna klasyfikacja, nie dolicza punktów do rankingu głównego.</p><div class="rtabs k3">${per}</div>`
       +(list.length?`<div class="rlist">${list.map(row).join('')}</div>`:'<p class="sub">Nikt jeszcze nie trafił do tej klasyfikacji w tym okresie.</p>')
-      +`<p class="sub">Tytuły: ${KL[tab].t.map((t,i)=>esc(t)+' ('+KL_PROG[i]+')').join(' → ')}${nick?' · Ty: <b>'+myN+'×</b>'+(klTitle(tab,myN)?', '+esc(klTitle(tab,myN)):''):''}</p>`;
+      +xBar('k_'+tab+'_'+kp)
+      +`<p class="sub">Tytuły: ${KL[tab].t.map((t,i)=>esc(t)+' ('+(KL[tab].prog||KL_PROG)[i]+(KL[tab].unit?' pkt':'')+')').join(' → ')}${nick?' · Ty: <b>'+myN+u+'</b>'+(klTitle(tab,myN)?', '+esc(klTitle(tab,myN)):''):''}</p>`;
   }
   else if(tab==='p'){
     const line=d=>`<div><span><b>${esc(d.sn)}</b>${admB(d.su)} ${d.res==='won'?'odgadł(a)':'nie odgadł(a)'} zagadki od <b>${esc(d.an)}</b>${admB(d.au)}</span><span style="white-space:nowrap">${d.res==='won'?d.tries+'. próba · '+d.pts+' pkt':'—'}${ADM.me&&d.id?`<button class="admx" data-dd="${esc(d.id)}" title="Usuń wpis" aria-label="Usuń wpis">${ic('trash',14)}</button>`:''}</span></div>`;
@@ -1656,12 +1770,17 @@ function rankHTML(){const tab=RK.tab,nick=store.get('sd2_nick','');
     const row=(r,i)=>`<div class="${r.id===FBUID?'me':''}"><span class="pos">${i<3?medal(['gold','silver','bronze'][i],22):i+1}</span><span class="nk">${esc(r.nick)}${admB(r.id)}</span><span class="pt">${r.v} pkt</span><span class="acts">${hlBtn(r)}${chBtn(r)}${admDelBtn(r)}${rpBtn(r)}</span></div>`;
     const meRow=me<0&&RK.mePos&&nick?'<span class="gap">…</span>'+row({id:FBUID,nick,v:myVal(tab)},RK.mePos-1):'';
     body=list.length?`<div class="rlist">${list.map(row).join('')}${meRow}</div>`:'<p class="sub">Nikt jeszcze nie zdobył punktów w tym okresie. Twoja szansa!</p>';
+    body+=xBar('m_'+tab);
     body+=`<p class="sub">${RK.cnt!=null?'Graczy w rankingu: '+RK.cnt:''}${list.length>=50?' · pokazujemy pierwszą 50':''}${myPos?' · Twoje miejsce: <b>'+myPos+'</b>':''}</p>`;
   }
   const join=nick?`<p class="sub">Grasz jako <b>${esc(nick)}</b>. <button class="linkbtn" id="rNick" style="padding:0">Zmień nick</button> · <button class="linkbtn" id="rOut" style="padding:0">Usuń mnie z rankingu</button></p>`
     :`<div class="rjoin"><b>Dołącz do rankingu</b><span style="font-size:.85rem">Wpisz pseudonim, który zobaczą inni gracze. Bez maila i hasła, zapisujemy tylko pseudonim i punkty.</span><input id="rIn" maxlength="20" placeholder="np. Radek z Pręgowa" autocomplete="off"><button id="rJoin">Dołącz</button><span class="dbad" id="rErr" hidden></span></div>`;
-  return `<div class="step">Ranking</div><h2>${ic('trophy',24)} Ranking graczy</h2>${join}<div class="${isK?'rk-'+tab:''}"><div class="rtabs">${tabs}</div>${body}</div>${nick&&tab!=='p'&&!isK?'<p class="sub">Przycisk „Wyzwij” wysyła graczowi Twoje hasło do odgadnięcia. Jedno wyzwanie dziennie do tej samej osoby.</p><p class="sub">'+HI+' to licznik pomocy udzielonych innym graczom. Świecąca ikona oznacza, że ten gracz odgadł dziś Twój bieżący poziom: dotknij jej, żeby poprosić go o jedną literę.</p>':''}<div class="actions"><button id="aClose">Zamknij</button></div><p class="sub">Link do rankingu: literiada.github.io/#ranking</p>`}
+  return `<div class="step">Ranking</div><h2>${ic('trophy',24)} Ranking graczy</h2><button class="linkbtn" id="rHome" style="padding:0 0 6px">${ic('back',14)} Ranking dnia</button>${join}<div class="${isK?'rk-'+tab:''}"><div class="rtabs">${tabs}</div>${body}</div>${nick&&tab!=='p'&&!isK?'<p class="sub">Przycisk „Wyzwij” wysyła graczowi Twoje hasło do odgadnięcia. Jedno wyzwanie dziennie do tej samej osoby.</p><p class="sub">'+HI+' to licznik pomocy udzielonych innym graczom. Świecąca ikona oznacza, że ten gracz odgadł dziś Twój bieżący poziom: dotknij jej, żeby poprosić go o jedną literę.</p>':''}<div class="actions"><button id="aClose">Zamknij</button></div><p class="sub">Link do rankingu: literiada.github.io/#ranking</p>`}
 function rankBind(){document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RK.tab=b.dataset.rt;rankLoad()});
+  document.querySelectorAll('[data-xb]').forEach(b=>b.onclick=()=>xGo(xFor(b.dataset.xb)));
+  if($('rAll'))$('rAll').onclick=()=>{RK.tab='d';rankLoad()};
+  if($('rWsW'))$('rWsW').onclick=()=>showWordCard('w');if($('rWsM'))$('rWsM').onclick=()=>showWordCard('m');
+  if($('rHome'))$('rHome').onclick=()=>{RK.tab='h';rankLoad()};
   document.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{RK.kp=b.dataset.kp;rankDraw()});
   document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const r=(RK.rows||[]).find(x=>x.id===b.dataset.ch);if(r)chNew(r)});
   document.querySelectorAll('[data-hreq]').forEach(b=>b.onclick=()=>{const r=(RK.rows||[]).find(x=>x.id===b.dataset.hreq);if(r)helpAsk(r)});
@@ -1680,12 +1799,14 @@ function rankBind(){document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=
       const seen=new Set();for(const q of qs)for(const d of q.docs){if(seen.has(d.id))continue;seen.add(d.id);try{await F.deleteDoc(F.doc(db,'duels',d.id));nd++}catch(e){}}
       await chWipe();await hlWipe()}catch(e){}
     await nickRelease(store.get('sd2_nick',''));store.set('sd2_nick','');RK.cache={};toast('Usunięto Cię z rankingu'+(nd?' i z tabeli pojedynków ('+nd+')':''),2600);rankLoad(true)}}
-function rankDraw(){if($('ov').hidden||!$('card').querySelector('.rtabs'))return;$('card').innerHTML=rankHTML();const c=$('aClose');if(c)c.onclick=close;rankBind()}
+function rankDraw(){if($('ov').hidden||!($('card').querySelector('.rtabs')||$('card').querySelector('.rhome')))return;$('card').innerHTML=rankHTML();const c=$('aClose');if(c)c.onclick=close;rankBind()}
 async function rankLoad(force){const tab=RK.tab,c=RK.cache[tab];await admLoad();
-  if(!force&&c&&Date.now()-c.ts<180000){RK.rows=c.rows;RK.mePos=c.mePos;if(tab==='p'){RK.duels=c.duels;RK.mine=c.mine}RK.err=null;rankDraw();return}
+  if(!force&&c&&Date.now()-c.ts<180000){RK.rows=c.rows;RK.mePos=c.mePos;if(tab==='h')RK.krows=c.krows;if(tab==='p'){RK.duels=c.duels;RK.mine=c.mine}RK.err=null;rankDraw();return}
   RK.rows=null;RK.err=null;rankDraw();
   try{const {F,db,uid}=await fb();const col=F.collection(db,'players');let rows=[],duels=null,mine=null,mePos=null;
-    if(tab==='fs'||tab==='pk'){const ks=await F.getDocs(F.query(F.collection(db,'klas'),F.limit(500)));rows=dedupPrev(ks.docs.map(d=>Object.assign({id:d.id},d.data())))}
+    if(KL_ALL.includes(tab)){const ks=await F.getDocs(F.query(F.collection(db,'klas'),F.limit(500)));rows=dedupPrev(ks.docs.map(d=>Object.assign({id:d.id},d.data())))}
+    else if(tab==='h'){const [ps,ks]=await Promise.all([F.getDocs(F.query(col,F.limit(500))),F.getDocs(F.query(F.collection(db,'klas'),F.limit(500)))]);
+      rows=dedupPrev(ps.docs.map(d=>Object.assign({id:d.id},d.data())));RK.krows=dedupPrev(ks.docs.map(d=>Object.assign({id:d.id},d.data())))}
     else if(tab==='p'){const [ds,ms]=await Promise.all([F.getDocs(F.query(F.collection(db,'duels'),F.orderBy('ts','desc'),F.limit(30))),F.getDocs(F.query(F.collection(db,'duels'),F.where('au','==',uid),F.limit(40)))]);
       duels=ds.docs.map(d=>Object.assign({id:d.id},d.data()));mine=ms.docs.map(d=>Object.assign({id:d.id},d.data()))}
     else{if(RK.cnt==null){try{RK.cnt=(await F.getCountFromServer(col)).data().count}catch(e){console.warn('ranking',e)}}
@@ -1699,12 +1820,56 @@ async function rankLoad(force){const tab=RK.tab,c=RK.cache[tab];await admLoad();
     if(RK.cnt==null||force){try{RK.cnt=(await F.getCountFromServer(col)).data().count}catch(e){}}
     if(Date.now()-RK.offTs>60000){try{const [cs,so]=await Promise.all([F.getDocs(F.query(F.collection(db,'chset'),F.limit(500))),F.getDocs(F.query(F.collection(db,'challenges'),F.where('fu','==',uid),F.limit(100)))]);
       RK.off=new Set(cs.docs.filter(d=>d.data().off===true).map(d=>d.id));CH.out=so.docs.map(d=>Object.assign({id:d.id},d.data()));RK.offTs=Date.now()}catch(e){console.warn('wyzwania',e);RK.off=RK.off||new Set()}}
-    RK.cache[tab]={ts:Date.now(),rows,mePos,duels,mine};
+    RK.cache[tab]={ts:Date.now(),rows,mePos,duels,mine,krows:tab==='h'?RK.krows:null};
     if(RK.tab!==tab)return;
     RK.rows=rows;RK.mePos=mePos;if(tab==='p'){RK.duels=duels;RK.mine=mine}}
   catch(e){console.warn('ranking',e);if(RK.tab!==tab)return;RK.err=e;RK.rows=null}
   rankDraw()}
-function showRanking(tab){if(tab)RK.tab=tab;open(rankHTML());rankBind();rankLoad()}
+function showRanking(tab){RK.tab=tab||'h';open(rankHTML());rankBind();rankLoad()}
+// ---- v20.5: klasyfikacje – wspólne pomocnicze
+function klDesc(k){return {fs:`${ic('bulb',14)} <b>Błysk geniuszu</b>: co najmniej 3 zielone litery w pierwszej minucie poziomu. Sigma to ktoś, kto od razu bierze się do roboty.`,
+  pk:`${ic('hglass',14)} <b>Za pięć dwunasta</b>: co najmniej 3 zielone litery w ostatniej minucie czasu z bonusem.`,
+  sn:`${ic('target',14)} <b>Snajper</b>: hasło dnia odgadnięte w 1. lub 2. próbie.`,
+  sp:`${ic('swords',14)} <b>Sparing</b>: rywal nie odgadł Twojego hasła z pojedynku albo wyzwania w 6 próbach. Dostajesz wartość słowa, za wyzwanie z rankingu podwójnie.`}[k]}
+function klList(k,kp,lim,rows){const p=KL_PFX[k],key=kp==='d'?todayKey():kp==='w'?rkWk():kp==='m'?rkMk():null;
+  const v=r=>kp==='a'?(+r[p+'a']||0):(+((r[p+kp]||{})[key])||0);
+  return (rows||RK.rows||[]).map(r=>({id:r.id,nick:r.nick||'?',v:v(r),n:+r[p+'a']||0,rn:+r.rn||0,rc:+r.rc||0})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v).slice(0,lim)}
+const KL_COL={fs:'kc-fs',pk:'kc-pk',sn:'kc-sn',sp:'kc-sp'};
+const rdKey=()=>KL_ALL[((Math.round(keyToUTC(todayKey())/DAY)%4)+4)%4];// ranking dnia – ta sama klasyfikacja u wszystkich
+const perName=kp=>({d:'dziś',w:'w tym tygodniu',m:'w tym miesiącu',a:'łącznie'})[kp];
+// tekst wpisu na X: gracz z podium pisze w 1. osobie, spoza podium „a ja N.”, zespół gry – neutralnie
+function xRankText(nom,loc,list,unit,myPos,myV){const staff=ADM.staff,me=store.get('sd2_nick','');
+  const top=list.slice(0,3).map((r,i)=>`${['🥇','🥈','🥉'][i]} ${r.nick} ${r.v}${unit}`).join('\n');
+  let head=`${nom} w Literiadzie`,tail='';
+  if(!staff&&me&&myPos){if(myPos<=3)head=`Jestem ${myPos}. w rankingu ${loc} w Literiadzie!`;else tail=`\n…a ja ${myPos}.${myV?' z '+myV+unit+'.':''} Jeszcze dogonię!`}
+  let t=`${head} 🏆\n${top}${tail}\n👉 literiada.github.io @Literiada`;
+  if(xLen(t)>270)t=`${head} 🏆\n${list.slice(0,1).map(r=>'🥇 '+r.nick+' '+r.v+unit).join('')}${tail}\n👉 literiada.github.io @Literiada`;return t}
+const RKX={};
+function xBar(id){return `<button class="xbar" data-xb="${esc(id)}"><span style="font-weight:800">𝕏</span> Na X</button>`}
+function xGo(t){const u='https://x.com/intent/post?text='+encodeURIComponent(t);try{extOpen(u)}catch(e){location.href=u}}
+function xFor(id){const p=id.split('_');
+  if(p[0]==='k'){const k=p[1],kp=p[2],list=klList(k,kp,50,RK.tab==='h'?RK.krows:null),u=KL[k].unit?' pkt':'×',i=list.findIndex(r=>r.id===FBUID);
+    return xRankText('Ranking '+KL[k].rk+' ('+perName(kp)+')',KL[k].rk+' ('+perName(kp)+')',list,u,i>=0?i+1:0,i>=0?list[i].v:0)}
+  const tab=p[1],list=(RK.rows||[]).map(r=>({id:r.id,nick:r.nick||'?',v:rankVal(r,tab)})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v),i=list.findIndex(r=>r.id===FBUID);
+  return xRankText('Ranking punktowy ('+perName(tab)+')','punktowym ('+perName(tab)+')',list,' pkt',i>=0?i+1:0,i>=0?list[i].v:0)}
+// strona główna rankingu: ranking dnia (rotacja) + ranking punktowy dnia + wejście do wszystkich rankingów
+function rankHomeHTML(){const nick=store.get('sd2_nick','');let body='';
+  if(RK.err)body=`<p class="dbad">Ranking jest chwilowo niedostępny. Sprawdź połączenie z internetem i spróbuj ponownie.</p><div class="actions"><button id="rRetry">Spróbuj ponownie</button></div>`;
+  else if(!RK.rows)body='<p class="sub">Wczytuję ranking…</p>';
+  else{const k=rdKey();let kp='d',kl=klList(k,'d',3,RK.krows);if(!kl.length){kp='w';kl=klList(k,'w',3,RK.krows)}if(!kl.length){kp='a';kl=klList(k,'a',3,RK.krows)}
+    const u=KL[k].unit?' pkt':'',ttl=r=>klTitle(k,r.n);
+    const pod=kl.map((r,i)=>`<div class="pd p${i} ${r.id===FBUID?'me':''}">${medal(['gold','silver','bronze'][i],24)}<span class="av">${esc((r.nick||'?').slice(0,1).toUpperCase())}</span><span class="nk">${esc(r.nick)}${admB(r.id)}${ttl(r)?`<span class="pill">${esc(ttl(r))}</span>`:''}</span><b>${r.v}${u||'×'}</b></div>`).join('')||'<p class="sub">Nikt jeszcze nie trafił do tej klasyfikacji. Bądź pierwszy!</p>';
+    const d=new Date(keyToUTC(todayKey())).toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'});
+    const main=(RK.rows||[]).map(r=>({id:r.id,nick:r.nick||'?',v:rankVal(r,'d')})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v);
+    const mi=main.findIndex(r=>r.id===FBUID),top=main.slice(0,5);
+    const mrow=(r,i)=>`<div class="r5 ${i<3?'p'+i:''} ${r.id===FBUID?'me':''}"><b>${i+1}.</b><span>${esc(r.nick)}${admB(r.id)}</span><b>${r.v}</b></div>`;
+    body=`<div class="rday ${KL_COL[k]}"><div class="rdh">Ranking dnia · ${d}</div><div class="rdt"><span class="rdi">${ic(KL[k].ic,30)}</span><span><b>${KL[k].rk}</b><small>${kp==='d'?'dziś':kp==='w'?'w tym tygodniu (dziś jeszcze nikt)':'łącznie (w tym tygodniu jeszcze nikt)'}</small></span></div>
+      <p class="sub rdd">${klDesc(k)}</p>${pod}${kl.length?xBar('k_'+k+'_'+kp):''}<div class="rdn">Jutro inny ranking dnia</div></div>
+      <div class="rpts"><div class="rph">${ic('trophy',20)} <b>Ranking punktowy</b> <small>· dziś</small></div>${top.length?top.map(mrow).join(''):'<p class="sub">Nikt jeszcze nie zdobył dziś punktów.</p>'}${mi>=5?'<span class="gap">…</span>'+mrow(main[mi],mi):''}${top.length?xBar('m_d'):''}</div>
+      <button class="rall" id="rAll">${ic('chart',18)} Wszystkie rankingi ${ic('back',16).replace('class="ico"','class="ico" style="transform:rotate(180deg)"')}</button>
+      <div class="actions"><button id="rWsW">${ic('book',16)} Słowo tygodnia</button><button id="rWsM">${ic('book',16)} Słowo miesiąca</button></div>`}
+  const join=nick?'':`<div class="rjoin"><b>Dołącz do rankingu</b><span style="font-size:.85rem">Wpisz pseudonim, który zobaczą inni gracze. Bez maila i hasła, zapisujemy tylko pseudonim i punkty.</span><input id="rIn" maxlength="20" placeholder="np. Radek z Pręgowa" autocomplete="off"><button id="rJoin">Dołącz</button><span class="dbad" id="rErr" hidden></span></div>`;
+  return `<div class="step">Ranking</div><h2>${ic('trophy',24)} Rankingi</h2><div class="rhome">${join}${body}</div><div class="actions"><button id="aClose">Zamknij</button></div>`}
 // ---- v16: statystyki zaproszeń i rankingu (literiada.github.io/#statystyki)
 async function showAdminStats(){open(`<div class="step">Statystyki</div><h2>${ic('chart',22)} Statystyki Literiady</h2><p class="sub">Wczytuję…</p><div class="actions"><button id="aClose">Zamknij</button></div>`);
   try{const {F,db}=await fb();const g=c=>F.getDocs(F.collection(db,c));
@@ -1718,6 +1883,10 @@ async function showAdminStats(){open(`<div class="step">Statystyki</div><h2>${ic
     const wp=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date()),wg=t=>+(wp.find(x=>x.type===t)||{value:0}).value;
     const mid=Date.now()-((wg('hour')%24)*3600+wg('minute')*60+wg('second'))*1000,sinceMid=x=>(+x||0)>=mid;
     const duT=ds.docs.filter(d=>sinceMid(d.data().ts)).length,ivT=iv.docs.filter(d=>sinceMid(d.data().ts)).length,upT=ps.docs.filter(d=>sinceMid(d.data().upd)).length;
+    // v20.5: flaga trafień w 1. próbie (3+ w miesiącu) i sparingi z graczami spoza rankingu
+    let flags='';try{const ks=await F.getDocs(F.query(F.collection(db,'klas'),F.limit(500)));const mk=rkMk();
+      const L=ks.docs.map(d=>{const r=d.data();return {nick:r.nick||'?',f1:+((r.f1m||{})[mk])||0,f1a:+r.f1a||0,rx:+r.rx||0,rn:+r.rn||0,rc:+r.rc||0}}).filter(r=>r.f1>=1||r.rx>0).sort((a,b)=>b.f1-a.f1||b.rx-a.rx);
+      flags=L.length?L.slice(0,30).map(r=>`<div><span>${r.f1>=3?'🚩 ':''}${esc(r.nick)}</span><span style="white-space:nowrap">1. próba: <b>${r.f1}</b> w mies. (${r.f1a} łącznie)${r.rx?' · sparingi spoza rankingu: <b>'+r.rx+'</b>':''}</span></div>`).join(''):'<p class="sub">Brak trafień w 1. próbie w tym miesiącu.</p>'}catch(e){flags='<p class="sub">Nie udało się wczytać klasyfikacji.</p>'}
     let chT='–',hlT='–';try{const c=async n=>(await F.getCountFromServer(F.query(F.collection(db,n),F.where('dk','==',tk)))).data().count;[chT,hlT]=await Promise.all([c('challenges'),c('helps')])}catch(e){}
     const box=(v,l)=>`<div><b style="font:800 1.6rem var(--display)">${v}</b><span style="display:block;font-size:.78rem;color:var(--muted)">${l}</span></div>`;
     const rows=ids.slice(0,30).map(id=>`<div><span>${esc(nick[id]||'gracz spoza rankingu')}</span><span style="white-space:nowrap">${sent[id]||0} wysł. · <b>${ok[id]||0} udanych</b></span></div>`).join('')||'<p class="sub">Jeszcze nikt nie zapraszał.</p>';
@@ -1725,6 +1894,7 @@ async function showAdminStats(){open(`<div class="step">Statystyki</div><h2>${ic
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center">${box(ps.docs.length,'graczy w rankingu')}${box(today,'grało dziś (z rankingu)')}${box(is.docs.length,'osób, które zapraszały')}${box(sentAll,'kliknięć wysyłki zaproszeń')}${box(iv.docs.length,'udanych zaproszeń')}${box(ds.docs.length,'rozegranych pojedynków')}</div>
     <p><b>Zapisy dziś</b> <span class="sub">(nagły skok może oznaczać nadużycie)</span></p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center">${box(upT,'zapisów wyników graczy')}${box(duT,'wyników pojedynków')}${box(chT,'wyzwań')}${box(hlT,'próśb o pomoc')}${box(ivT,'nowych graczy z zaproszeń')}</div>
+    <p><b>Kontrola: trafienia w 1. próbie</b> <span class="sub">(🚩 = 3 lub więcej w miesiącu; może oznaczać grę na dwóch urządzeniach)</span></p><div class="dlog">${flags}</div>
     <p><b>Zapraszający</b> <span class="sub">(udane = zaproszony ukończył 1. poziom)</span></p><div class="dlog">${rows}</div>
     <p class="sub">„Kliknięcia Zaproś” liczą kliknięcia przycisków wysyłki (Messenger, WhatsApp, SMS itd.) i polecenia przy jokerze. Nie wiemy, czy wiadomość faktycznie wysłano.</p>
     ${await admPanel()}
@@ -1741,6 +1911,7 @@ function untilMidnight(){const now=new Date(),p=new Intl.DateTimeFormat('en-GB',
   const left=24*3600-(g('hour')%24)*3600-g('minute')*60-g('second');const h=Math.floor(left/3600),m=Math.floor(left%3600/60);return h+':'+String(m).padStart(2,'0')}
 let cdownT=null;
 function nextBox(pend){const nk=store.get('sd2_nick',''),items=[];
+  items.push(`<button class="nx c-inv big" data-nx="inv">${ic('send',24)}<span>Zaproś znajomego<small>Za polecenie dostajesz jokera na poziomie 2 lub 3</small></span></button>`);
   if(isWknd(curKey())&&!day.res[3])items.push(`<button class="nx p4" data-nx="p4">${ic('gift',20)}<span>Weekendowa niespodzianka<small>Dodatkowe hasło za 12+ pkt i 10 minut na bonus</small></span></button>`);
   if(pend)items.push(`<button class="nx c-arch" data-nx="arch">${ic('cal',20)}<span>Zagraj w archiwum<small>Masz ${pend} ${pend===1?'zaległy dzień':'zaległe dni'}, zaczniesz od najstarszego</small></span></button>`);
   items.push(`<button class="nx c-duel" data-nx="duel">${ic('fencer',20)}<span>Rzuć wyzwanie znajomemu<small>Wymyśl hasło i wyślij je linkiem</small></span></button>`);
@@ -1748,8 +1919,8 @@ function nextBox(pend){const nk=store.get('sd2_nick',''),items=[];
     :`<button class="nx c-rank" data-nx="rank">${ic('trophy',20)}<span>Dołącz do rankingu<small>Porównaj się z innymi i odbieraj wyzwania</small></span></button>`);
   if(HL.loaded&&hlPending().length)items.push(`<button class="nx c-hlp" data-nx="hlp">${ic('hand',20)}<span>Ktoś prosi Cię o pomoc: ${hlPending().length}<small>Podpowiedz jedną literę, licznik ${HI} przy Twoim nicku wzrośnie</small></span></button>`);
   if(chCount())items.push(`<button class="nx c-ch" data-nx="ch">${ic('rapier',20)}<span>Wyzwania czekają: ${chCount()}<small>Ktoś rzucił Ci wyzwanie albo odpowiedział na Twoje</small></span></button>`);
-  items.push(`<button class="nx c-inv" data-nx="inv">${ic('send',20)}<span>Zaproś znajomego<small>Za polecenie dostajesz jokera na poziomie 2 lub 3</small></span></button>`);
-  return `<div class="nextbox"><h3>Co dalej?</h3>${items.slice(0,5).join('')}<div class="cdown" id="cdown">Nowe hasła za ${untilMidnight()}</div></div>`}
+  const PRI={inv:0,hlp:1,ch:1,p4:2,arch:3,duel:4,rank:5},pr=x=>PRI[(x.match(/data-nx="(\w+)"/)||[])[1]]??9;items.sort((a,b)=>pr(a)-pr(b));
+  return `<div class="nextbox"><h3>Co dalej?</h3>${items.slice(0,3).join('')}<div class="cdown" id="cdown">Nowe hasła za ${untilMidnight()}</div></div>`}
 function bindNext(){const act={p4:startP4,arch:()=>{const k=oldestPending();if(k)enterArch(k);else showArchive()},duel:showDuel,rank:()=>showRanking('d'),inv:()=>inviteFriends(),ch:()=>showChallenges(),hlp:()=>showHelps()};
   document.querySelectorAll('[data-nx]').forEach(b=>b.onclick=act[b.dataset.nx]);
   clearInterval(cdownT);cdownT=setInterval(()=>{const c=$('cdown');if(!c){clearInterval(cdownT);return}c.textContent='Nowe hasła za '+untilMidnight()},20000)}
@@ -2013,7 +2184,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='20.4';
+const VER='20.5';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2173,6 +2344,9 @@ function rkTileText(r){const L=RKT_TABS.filter(([t])=>r[t].pos).map(([t,l])=>`${
   return `Literiada ${d} 🏆\nMoje miejsca w rankingu graczy:\n${L.join('\n')}\nDziś ${Math.round(day.pts.reduce((a,b)=>a+b,0))} pkt\n👉 literiada.github.io · @Literiada`}
 async function rkTileFill(){const el=$('rkTile');if(!el)return;let r=null;try{r=await rkPlaces()}catch(e){}
   if(!$('rkTile'))return;if(!r){el.remove();return}
+  RK.tileText=rkTileText(r);if($('shR'))$('shR').hidden=false;
+  el.innerHTML=`<div class="rkg3">${RKT_TABS.filter(([t])=>t!=='a').map(([t,l])=>`<button data-rkt="${t}"><small>${l||mName()}</small><b>${r[t].pos?r[t].pos+'.':'–'}</b></button>`).join('')}</div><button class="rkgo" id="rkGo">${ic('trophy',18)} Zobacz rankingi</button>`;
+  el.querySelectorAll('[data-rkt]').forEach(b=>b.onclick=()=>showRanking(b.dataset.rkt));$('rkGo').onclick=()=>showRanking();return;
   el.innerHTML=`<b>${ic('trophy',18)} Twoje miejsca w rankingu</b><div class="rkg">${RKT_TABS.map(([t,l])=>`<button data-rkt="${t}" class="${r[t].pos===1?'top':''}" aria-label="Ranking ${l||mName()}"><small>${l||mName()}</small><b>${r[t].pos?r[t].pos+'.':'–'}</b><small>${r[t].pos?'z '+r[t].n:'brak pkt'}</small></button>`).join('')}</div>
   <div class="actions"><button class="main" id="rktX"><span style="font-weight:800">𝕏</span> Pochwal się na X</button><button id="rktS">${ic('send',16)} Udostępnij</button></div>`;
   el.querySelectorAll('[data-rkt]').forEach(b=>b.onclick=()=>showRanking(b.dataset.rkt));
@@ -2183,6 +2357,12 @@ function showWelcome(){open(`${logo()}<h2>Witaj w Literiadzie!</h2>
   <div class="wl"><div><b>1</b><span>Odgadnij 5-literowe słowo w 6 próbach.</span></div><div><b>2</b><span>Kolory podpowiadają: <i style="background:${COL.hit}">zielony</i> litera na swoim miejscu, <i style="background:${COL.near}">żółty</i> litera jest w słowie, <i style="background:${COL.miss}">szary</i> litery nie ma.</span></div><div><b>3</b><span>Codziennie 3 poziomy: każdy kolejny trudniejszy i wyżej punktowany.</span></div></div>
   <div class="actions"><button class="main" id="aClose">Zagraj</button><button id="wFull">Pełna instrukcja</button></div>`);$('wFull').onclick=showHelp}
 function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}</h2><ul class="news">
+  <li><b>Snajperzy 🎯.</b> Nowa klasyfikacja za hasło odgadnięte w 1. lub 2. próbie. Tytuły: Amor, Robin Hood, Wilhelm Tell i Sokole Oko.</li>
+  <li><b>Sparingi ⚔️.</b> Jeśli rywal nie odgadnie Twojego hasła z pojedynku albo wyzwania w 6 próbach, punkty za słowo trafiają do Ciebie, za wyzwania z rankingu podwójnie. Osobna klasyfikacja, ranking główny bez zmian.</li>
+  <li><b>Ranking dnia.</b> Na górze rankingu codziennie inna klasyfikacja, pod nią ranking punktowy dnia. Pod każdym rankingiem przycisk „Na X”, żeby się pochwalić.</li>
+  <li><b>Czytelniejsze podsumowanie dnia.</b> Mniej przycisków, miejsca w rankingu zaraz pod punktami, jeden przycisk „Udostępnij wynik”.</li>
+  <li><b>Słowo tygodnia i Słowo miesiąca 📖.</b> W niedzielę i 1. dnia miesiąca gra pokaże najtrudniejsze hasło: ile osób je odgadło.</li>
+  <li><b>Mocniejsze dźwięki zegara.</b> Gong i cykanie na start, dzwoneczek co minutę, trzask drzwi na koniec czasu z bonusem.</li>
   <li><b>Bezpieczeństwo.</b> Dodatkowa ochrona rankingu przed zalewaniem bazy przez boty. Dla graczy nic się nie zmienia.</li>
   <li><b>Większa plansza.</b> Poziomy, zegar, Joker, pomoc i koło ratunkowe są teraz w kolumnie po lewej stronie planszy, więc litery mają więcej miejsca.</li>
   <li><b>Bez przycisku Start.</b> Zegar bonusu rusza po wpisaniu pierwszej litery, jak wcześniej.</li>
@@ -2305,6 +2485,7 @@ else if(startDuelFromHash()||startResultFromHash()){store.set('sd2_seen',true)}
 else if(!store.get('sd2_seen',false)){store.set('sd2_seen',true);store.set('sd2_ver',VER);showWelcome()}
 else if(store.get('sd2_moved',0))showMoved();
 else if(store.get('sd2_ver','')!==VER&&Object.keys(store.get('sd2_hist',{})).length){store.set('sd2_ver',VER);showNews()}
+else if(wsDue()&&Object.keys(store.get('sd2_hist',{})).length){const k=wsDue();store.set('sd2_ws_seen',todayKey());showWordCard(k)}
 else if(done3(day)&&lvl!==3)showStats();
 else setTimeout(menuHint,800);
 setTimeout(greet,900);setTimeout(repNotify,6000);

@@ -30,3 +30,7 @@ Wersja 20.3
 Wersja 20.4 (2026-12-05)
 
 Bezpieczeństwo: limity tempa zapisów (znacznik czasu serwera, min. 2 s odstępu), licznik zapisów z dzisiaj w statystykach, usunięty nieużywany kod App Check (reCAPTCHA).
+
+Wersja 20.5 (2026-12-05)
+
+Snajperzy (1. lub 2. próba), Sparingi (punkty za nieodgadnięte hasła z pojedynków i wyzwań ×2), strona główna rankingu z rankingiem dnia i przyciskami Na X, nowe podsumowanie dnia, Słowo tygodnia i miesiąca, mocniejsze dźwięki zegara, kontrola trafień w 1. próbie w Panelu.
