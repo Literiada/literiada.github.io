@@ -2058,8 +2058,22 @@ function admMergePick(r){const rows=(RK.rows||[]).filter(x=>x.id!==r.id).sort((a
   <div class="dlog">${rows.map(x=>`<div><span>${esc(x.nick)} · ${+x.all||0} pkt</span><button class="linkbtn" data-mt="${esc(x.id)}" style="padding:0">Zostaw ten</button></div>`).join('')||'<p class="sub">Brak innych wpisów.</p>'}</div>
   <div class="actions"><button id="adNo">Anuluj</button></div>`);
   $('adNo').onclick=()=>admAsk(r);
-  document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const t=rows.find(x=>x.id===b.dataset.mt);if(t)conf('Połączyć wpisy?',`Usunę <b>${esc(r.nick)}</b> (${+r.all||0} pkt), a <b>${esc(t.nick)}</b> dostanie +${+r.all||0} pkt w rankingu łącznym. Możesz to cofnąć w Koszu.<br><br>Gracz powinien potem grać tylko z jednego miejsca.`,'Połącz',()=>admMerge(r,t),()=>admMergePick(r))})}
-async function admMerge(src,dst){try{const {F,db,uid}=await fb();const pd=await F.getDoc(F.doc(db,'players',src.id)),p=pd.exists()?pd.data():null,add=Math.round(+((p&&p.all)!=null?p.all:src.all)||0);
+  document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const t=rows.find(x=>x.id===b.dataset.mt);if(t)admMergeAudit(r,t)})}
+// v20.5.2: raport przed połączeniem – dni, w które grały oba wpisy (z pola days: ostatnie 62 dni)
+async function admMergeAudit(r,t){open('<h2>Raport połączenia</h2><p class="sub">Liczę…</p>');let a={},b={};
+  try{const {F,db}=await fb();const [x,y]=await Promise.all([F.getDoc(F.doc(db,'players',r.id)),F.getDoc(F.doc(db,'players',t.id))]);a=x.exists()?x.data():{};b=y.exists()?y.data():{}}catch(e){console.warn('raport',e)}
+  const da=a.days||{},db2=b.days||{},both=Object.keys(da).filter(k=>db2[k]>0).sort();
+  const dub=both.reduce((s,k)=>s+Math.min(+da[k]||0,+db2[k]||0),0),ra=Math.round(+(a.all!=null?a.all:r.all)||0),rb=Math.round(+(b.all!=null?b.all:t.all)||0);
+  const fa=Object.keys(da).sort()[0]||'—',fb2=Object.keys(db2).sort()[0]||'—',addC=Math.max(0,ra-dub);
+  open(`<div class="step">Panel twórcy gry</div><h2>Raport połączenia</h2>
+  <p><b>${esc(r.nick)}</b> (usuwany): ${ra} pkt · dni w zapisie: ${Object.keys(da).length} (od ${fa})<br><b>${esc(t.nick)}</b> (zostaje): ${rb} pkt · dni w zapisie: ${Object.keys(db2).length} (od ${fb2})</p>
+  <p><b>Dni, w które grały oba wpisy: ${both.length}</b></p>
+  <div class="dlog">${both.map(k=>`<div><span>${k}</span><span>${+da[k]||0} / ${+db2[k]||0} pkt → dubel ${Math.min(+da[k]||0,+db2[k]||0)}</span></div>`).join('')||'<p class="sub">Brak wspólnych dni.</p>'}</div>
+  <p>A. Zwykła suma: ${rb} + ${ra} = <b>${rb+ra} pkt</b><br>C. Bez dubli: ${rb} + ${ra} − ${dub} = <b>${rb+addC} pkt</b></p>
+  <p class="sub">Baza trzyma wyniki dzienne tylko z ostatnich 62 dni. Wcześniejszych dubli nie da się wykryć.</p>
+  <div class="actions"><button class="main" id="mgC">Połącz bez dubli (C)</button><button id="mgA">Połącz sumą (A)</button><button id="mgN">Wróć</button></div>`);
+  $('mgN').onclick=()=>admMergePick(r);$('mgA').onclick=()=>{$('mgA').disabled=true;admMerge(r,t)};$('mgC').onclick=()=>{$('mgC').disabled=true;admMerge(r,t,addC)}}
+async function admMerge(src,dst,addOv){try{const {F,db,uid}=await fb();const pd=await F.getDoc(F.doc(db,'players',src.id)),p=pd.exists()?pd.data():null,add=addOv!=null?Math.max(0,Math.round(+addOv||0)):Math.round(+((p&&p.all)!=null?p.all:src.all)||0);
     await F.setDoc(F.doc(db,'trash',src.id),{nick:String(src.nick||'?').slice(0,20),p,du:[],ban:false,why:'merge',into:dst.id,inton:String(dst.nick||'').slice(0,20),add,by:uid,byn:myNick(),ts:Date.now()});
     const ad=await F.getDoc(F.doc(db,'adj',dst.id)),cur=ad.exists()?ad.data():{all:0,from:[]};
     await F.setDoc(F.doc(db,'adj',dst.id),{all:(+cur.all||0)+add,from:[...(Array.isArray(cur.from)?cur.from:[]),String(src.nick||'?').slice(0,20)].slice(-20),upd:Date.now()});
@@ -2190,7 +2204,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='20.5.1';
+const VER='20.5.2';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
