@@ -2212,7 +2212,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='20.5.4';
+const VER='20.5.5';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2513,7 +2513,7 @@ else if(location.hash==='#statystyki'){clearHash();store.set('sd2_seen',true);sh
 else if(startDuelFromHash()||startResultFromHash()){store.set('sd2_seen',true)}
 else if(!store.get('sd2_seen',false)){store.set('sd2_seen',true);store.set('sd2_ver',VER);showWelcome()}
 else if(store.get('sd2_moved',0))showMoved();
-else if(store.get('sd2_ver','')!==VER&&nvMM(store.get('sd2_ver',''))===nvMM(VER)){store.set('sd2_ver',VER)} else if(store.get('sd2_ver','')!==VER&&Object.keys(store.get('sd2_hist',{})).length){store.set('sd2_ver',VER);showNews()}
+else if(store.get('sd2_ver','')!==VER&&nvMM(store.get('sd2_ver',''))!==nvMM(VER)&&Object.keys(store.get('sd2_hist',{})).length){store.set('sd2_ver',VER);showNews()}
 else if(wsDue()&&Object.keys(store.get('sd2_hist',{})).length){const k=wsDue();store.set('sd2_ws_seen',todayKey());showWordCard(k)}
 else if(done3(day)&&lvl!==3)showStats();
 else setTimeout(menuHint,800);
