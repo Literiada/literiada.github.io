@@ -1628,7 +1628,7 @@ const isWide=()=>mqWide.matches;
 const SW=()=>parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||260;
 function setSW(v,save){const rt=document.documentElement;if(v==null){rt.style.removeProperty('--sw');document.body.classList.remove('swon');if(save)store.set('sd2_sw',null)}else{v=Math.max(200,Math.min(420,Math.round(v)));rt.style.setProperty('--sw',v+'px');document.body.classList.add('swon');if(save)store.set('sd2_sw',v)}
   if(document.body.classList.contains('gxon'))setGX(parseInt(getComputedStyle(rt).getPropertyValue('--gx'))||0);else posSplit();fitBoard()}
-const GXMAX=()=>Math.max(0,innerWidth-SW()-520);
+const GXMAX=()=>{const a=document.querySelector('.app'),w=a?a.getBoundingClientRect().width:520;return Math.max(0,innerWidth-SW()-Math.max(520,Math.round(w))-16)};// v20.5.6: okno gry nie wyjedzie poza ekran
 function setGX(v,save){const rt=document.documentElement;if(v==null){rt.style.removeProperty('--gx');document.body.classList.remove('gxon');if(save)store.set('sd2_gx',null)}
   else{v=Math.max(0,Math.min(GXMAX(),Math.round(v)));rt.style.setProperty('--gx',v+'px');document.body.classList.add('gxon');if(save)store.set('sd2_gx',v)}
   posSplit();fitBoard();try{gameLabel()}catch(e){}}
@@ -1726,21 +1726,29 @@ async function rankSync(){const nick=store.get('sd2_nick','');if(!nick||RX()||st
       pd:one(todayKey(),kv('pk','d')),pw:one(rkWk(),kv('pk','w')),pm:one(rkMk(),kv('pk','m')),
       sa,sd:one(todayKey(),kv('sn','d')),sw:one(rkWk(),kv('sn','w')),sm:one(rkMk(),kv('sn','m')),
       ra,rd:one(todayKey(),kv('sp','d')),rw:one(rkWk(),kv('sp','w')),rm:one(rkMk(),kv('sp','m')),rn:Math.min(1e6,sp.n),rc:Math.min(1e6,sp.c),rx:Math.min(1e6,sp.x),
-      f1a:Math.min(1e5,f1.a),f1m:one(rkMk(),Math.min(124,f1.m)),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now(),sts:F.serverTimestamp()};await F.setDoc(F.doc(db,'klas',uid),KLP)}}
+      f1a:Math.min(1e5,f1.a),f1m:one(rkMk(),Math.min(124,f1.m)),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now(),sts:F.serverTimestamp()};try{await F.setDoc(F.doc(db,'klas',uid),KLP);KLERR=''}catch(e1){console.warn('klasyfikacje, ponawiam',e1);await new Promise(r=>setTimeout(r,3000));KLP.upd=Date.now();KLP.sts=F.serverTimestamp();await F.setDoc(F.doc(db,'klas',uid),KLP);KLERR='ok-retry'}}}
     catch(e){console.warn('klasyfikacje',e);klDiag(e)}}
   if(rankOk&&nick&&Date.now()-NICK_MIG>600000){NICK_MIG=Date.now();nickClaim(nick).then(r=>{if(r==='ok')NICK_MIG=Infinity})}
   rankLast=Date.now();rankBusy=false;if(rankAgain){rankAgain=false;rankSync()}}
 async function duelPush(sn,won){try{if(!duel)return;const {F,db,uid}=await fb();
   const id=String(duel.code||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'+uid;
   await F.setDoc(F.doc(db,'duels',id),{au:duel.u||null,an:String(duel.f).slice(0,20),sn:String(sn).slice(0,20),su:uid,res:won?'won':'lost',tries:guesses.length,pts:won?pointsFor(answer,guesses.length):0,...(!won&&guesses.length>=6?{v:val(answer)}:{}),ts:Date.now()})}catch(e){console.warn('pojedynek',e)}}
-// v20.5.4: diagnostyka zapisu klasyfikacji – tylko dla Opiekuna i admina, najwyżej raz dziennie
-let KLP=null;const nvMM=v=>String(v||'').split('.').slice(0,2).join('.');
+// v20.5.7: zapis klasyfikacji – jedno ponowienie po 3 s dla wszystkich; diagnostyka pole po polu tylko dla zespołu (raz dziennie)
+let KLP=null,KLERR='';const nvMM=v=>String(v||'').split('.').slice(0,2).join('.');
 async function klDiag(err){try{if(!ADM||!ADM.staff||!KLP)return;if(store.get('sd2_kldiag','')===todayKey())return;store.set('sd2_kldiag',todayKey());
-  const {F,db,uid}=await fb();const G={'Błysk (f)':['fa','fd','fw','fm'],'Prokrast. (p)':['pa','pd','pw','pm'],'Snajper (s)':['sa','sd','sw','sm'],'Sparingi (r)':['ra','rd','rw','rm','rn','rc','rx'],'1. próba (f1)':['f1a','f1m'],'prev':['prev']};
-  let hit='nie ustalono';for(const g in G){if(!G[g].some(k=>k in KLP))continue;const p={};for(const k in KLP)if(!G[g].includes(k))p[k]=KLP[k];p.sts=F.serverTimestamp();p.upd=Date.now();
-    try{await F.setDoc(F.doc(db,'klas',uid),p);hit=g;break}catch(e){}}
+  const {F,db,uid}=await fb();const wait=ms=>new Promise(r=>setTimeout(r,ms));const base={nick:KLP.nick};
+  const G=[['fa','fd','fw','fm'],['pa','pd','pw','pm'],['sa','sd','sw','sm'],['ra','rd','rw','rm','rn','rc','rx'],['f1a','f1m'],['prev']];
+  const tryW=async o=>{const p=Object.assign({},o,{upd:Date.now(),sts:F.serverTimestamp()});try{await F.setDoc(F.doc(db,'klas',uid),p);await wait(2300);return true}catch(e){await wait(300);return false}};
+  let hit='',cur=Object.assign({},base);
+  if(!await tryW(cur))hit='sam nick/czas (pole nick albo odstęp 2 s)';
+  else for(const g of G){const keys=g.filter(k=>k in KLP);if(!keys.length)continue;const t=Object.assign({},cur);keys.forEach(k=>t[k]=KLP[k]);
+    if(await tryW(t)){cur=t;continue}
+    for(const k of keys){const t2=Object.assign({},cur,{[k]:KLP[k]});if(await tryW(t2))cur=t2;else{hit='pole '+k+' = '+JSON.stringify(KLP[k]);break}}
+    if(!hit)hit='grupa '+g[0]+' (dopiero razem)';break}
+  if(!hit)hit='brak – wszystkie pola przeszły osobno (problem chwilowy)';
+  await tryW(KLP);
   const show={};for(const k in KLP)if(k!=='sts')show[k]=KLP[k];
-  open(`<div class="step">Diagnostyka (tylko zespół)</div><h2>Klasyfikacje: zapis odrzucony</h2><p>Błąd: <b>${esc(String(err&&err.code||err&&err.message||err).slice(0,80))}</b></p><p>Blokuje grupa: <b>${esc(hit)}</b></p><p class="sub">Zrób zrzut tego okna i wyślij Radkowi.</p><pre style="white-space:pre-wrap;font-size:.72rem;max-height:40vh;overflow:auto">${esc(JSON.stringify(show))}</pre><div class="actions"><button class="main" id="aClose">OK</button></div>`)}catch(e){console.warn('kldiag',e)}}
+  open(`<div class="step">Diagnostyka (tylko zespół)</div><h2>Klasyfikacje: zapis odrzucony</h2><p>Błąd: <b>${esc(String(err&&err.code||err&&err.message||err).slice(0,80))}</b></p><p>Przyczyna: <b>${esc(hit)}</b></p><p class="sub">Zrób zrzut tego okna i wyślij Radkowi.</p><pre style="white-space:pre-wrap;font-size:.72rem;max-height:40vh;overflow:auto">${esc(JSON.stringify(show))}</pre><div class="actions"><button class="main" id="aClose">OK</button></div>`)}catch(e){console.warn('kldiag',e)}}
 let RK={tab:'d',rows:null,duels:null,mine:null,err:null,cache:{},cnt:null,mePos:null,offTs:0,adj:null,adjTs:0};
 // v19.1: po przeniesieniu wyników nowe urządzenie zapisuje prev = stare urządzenie; starszy z pary znika z listy
 function dedupPrev(rows){const by={};rows.forEach(r=>by[r.id]=r);const hide=new Set();rows.forEach(r=>{const o=r.prev&&by[r.prev];if(o&&o.id!==r.id&&(+o.upd||0)<=(+r.upd||0))hide.add(o.id)});return rows.filter(r=>!hide.has(r.id))}
@@ -2212,7 +2220,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='20.5.5';
+const VER='20.5.7';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2453,7 +2461,7 @@ document.addEventListener('keydown',e=>{
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 $('bMenu').innerHTML=ic('menu',22)+'<span class="mdot" id="mDot" hidden></span>';$('bMenu').onclick=()=>sideSet(!document.body.classList.contains('side-on'),true);
 (function(){const sp=$('sSplit');if(!sp)return;try{new ResizeObserver(()=>posSplit()).observe(document.querySelector('.app'))}catch(e){}let n=0;(function lp(){posSplit();if(++n<120)requestAnimationFrame(lp)})();addEventListener('load',posSplit);
-  $('sGame').onclick=sideGo(()=>{if(document.body.classList.contains('gxon'))setGX(null,true);else setGX(24,true);gameLabel()});gameLabel();const g=store.get('sd2_gx',null);if(g!=null&&isWide())setGX(+g);setTimeout(posSplit,200);addEventListener('resize',()=>{if(document.body.classList.contains('gxon'))setGX(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--gx'))||0);else posSplit()});
+  $('sGame').onclick=sideGo(()=>{if(document.body.classList.contains('gxon'))setGX(null,true);else setGX(24,true);gameLabel()});gameLabel();const g=store.get('sd2_gx',null);if(g!=null&&isWide())setGX(+g);setTimeout(()=>{if(document.body.classList.contains('gxon'))setGX(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--gx'))||0,true);else posSplit()},400);addEventListener('resize',()=>{if(document.body.classList.contains('gxon'))setGX(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--gx'))||0);else posSplit()});
   sp.addEventListener('pointerdown',e=>{if(!isWide())return;e.preventDefault();try{sp.setPointerCapture(e.pointerId)}catch(x){}sp.classList.add('drag');
     const mv=ev=>setGX(ev.clientX-SW()),up=()=>{sp.classList.remove('drag');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);sp.removeEventListener('pointercancel',up);const v=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--gx'));if(!isNaN(v))store.set('sd2_gx',v)};
     sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up);sp.addEventListener('pointercancel',up)});
