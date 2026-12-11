@@ -1722,17 +1722,25 @@ async function rankSync(){const nick=store.get('sd2_nick','');if(!nick||RX()||st
   if(rankOk){try{const {F,db,uid}=await fb();const one=(k,v)=>v>0?{[k]:v}:{},kv=(k,t)=>Math.round(klVal(k,t));
     const sp=await spSync();const fa=kv('fs','a'),pa=kv('pk','a'),sa=kv('sn','a'),ra=kv('sp','a');
     const f1=(()=>{const o=klStore().f1;let a=0,m=0;const mk=rkMk();for(const k in o){a+=+o[k]||0;if(k.slice(0,7)===mk)m+=+o[k]||0}return {a,m}})();
-    if(fa>0||pa>0||sa>0||ra>0||sp.n>0||sp.c>0)await F.setDoc(F.doc(db,'klas',uid),{nick,fa,pa,fd:one(todayKey(),kv('fs','d')),fw:one(rkWk(),kv('fs','w')),fm:one(rkMk(),kv('fs','m')),
+    if(fa>0||pa>0||sa>0||ra>0||sp.n>0||sp.c>0){KLP={nick,fa,pa,fd:one(todayKey(),kv('fs','d')),fw:one(rkWk(),kv('fs','w')),fm:one(rkMk(),kv('fs','m')),
       pd:one(todayKey(),kv('pk','d')),pw:one(rkWk(),kv('pk','w')),pm:one(rkMk(),kv('pk','m')),
       sa,sd:one(todayKey(),kv('sn','d')),sw:one(rkWk(),kv('sn','w')),sm:one(rkMk(),kv('sn','m')),
       ra,rd:one(todayKey(),kv('sp','d')),rw:one(rkWk(),kv('sp','w')),rm:one(rkMk(),kv('sp','m')),rn:Math.min(1e6,sp.n),rc:Math.min(1e6,sp.c),rx:Math.min(1e6,sp.x),
-      f1a:Math.min(1e5,f1.a),f1m:one(rkMk(),Math.min(124,f1.m)),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now(),sts:F.serverTimestamp()})}
-    catch(e){console.warn('klasyfikacje',e)}}
+      f1a:Math.min(1e5,f1.a),f1m:one(rkMk(),Math.min(124,f1.m)),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now(),sts:F.serverTimestamp()};await F.setDoc(F.doc(db,'klas',uid),KLP)}}
+    catch(e){console.warn('klasyfikacje',e);klDiag(e)}}
   if(rankOk&&nick&&Date.now()-NICK_MIG>600000){NICK_MIG=Date.now();nickClaim(nick).then(r=>{if(r==='ok')NICK_MIG=Infinity})}
   rankLast=Date.now();rankBusy=false;if(rankAgain){rankAgain=false;rankSync()}}
 async function duelPush(sn,won){try{if(!duel)return;const {F,db,uid}=await fb();
   const id=String(duel.code||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'+uid;
   await F.setDoc(F.doc(db,'duels',id),{au:duel.u||null,an:String(duel.f).slice(0,20),sn:String(sn).slice(0,20),su:uid,res:won?'won':'lost',tries:guesses.length,pts:won?pointsFor(answer,guesses.length):0,...(!won&&guesses.length>=6?{v:val(answer)}:{}),ts:Date.now()})}catch(e){console.warn('pojedynek',e)}}
+// v20.5.4: diagnostyka zapisu klasyfikacji – tylko dla Opiekuna i admina, najwyżej raz dziennie
+let KLP=null;const nvMM=v=>String(v||'').split('.').slice(0,2).join('.');
+async function klDiag(err){try{if(!ADM||!ADM.staff||!KLP)return;if(store.get('sd2_kldiag','')===todayKey())return;store.set('sd2_kldiag',todayKey());
+  const {F,db,uid}=await fb();const G={'Błysk (f)':['fa','fd','fw','fm'],'Prokrast. (p)':['pa','pd','pw','pm'],'Snajper (s)':['sa','sd','sw','sm'],'Sparingi (r)':['ra','rd','rw','rm','rn','rc','rx'],'1. próba (f1)':['f1a','f1m'],'prev':['prev']};
+  let hit='nie ustalono';for(const g in G){if(!G[g].some(k=>k in KLP))continue;const p={};for(const k in KLP)if(!G[g].includes(k))p[k]=KLP[k];p.sts=F.serverTimestamp();p.upd=Date.now();
+    try{await F.setDoc(F.doc(db,'klas',uid),p);hit=g;break}catch(e){}}
+  const show={};for(const k in KLP)if(k!=='sts')show[k]=KLP[k];
+  open(`<div class="step">Diagnostyka (tylko zespół)</div><h2>Klasyfikacje: zapis odrzucony</h2><p>Błąd: <b>${esc(String(err&&err.code||err&&err.message||err).slice(0,80))}</b></p><p>Blokuje grupa: <b>${esc(hit)}</b></p><p class="sub">Zrób zrzut tego okna i wyślij Radkowi.</p><pre style="white-space:pre-wrap;font-size:.72rem;max-height:40vh;overflow:auto">${esc(JSON.stringify(show))}</pre><div class="actions"><button class="main" id="aClose">OK</button></div>`)}catch(e){console.warn('kldiag',e)}}
 let RK={tab:'d',rows:null,duels:null,mine:null,err:null,cache:{},cnt:null,mePos:null,offTs:0,adj:null,adjTs:0};
 // v19.1: po przeniesieniu wyników nowe urządzenie zapisuje prev = stare urządzenie; starszy z pary znika z listy
 function dedupPrev(rows){const by={};rows.forEach(r=>by[r.id]=r);const hide=new Set();rows.forEach(r=>{const o=r.prev&&by[r.prev];if(o&&o.id!==r.id&&(+o.upd||0)<=(+r.upd||0))hide.add(o.id)});return rows.filter(r=>!hide.has(r.id))}
@@ -2204,7 +2212,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='20.5.3';
+const VER='20.5.4';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2406,7 +2414,7 @@ function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}<
   <li><b>Przypominamy:</b> w podsumowaniu dnia widzisz swoje miejsca w rankingu, a przez „Pomoc – napisz do admina” zgłosisz każdy problem.</li></ul>
   <div class="actions"><button class="main" id="aClose">Gramy!</button></div>`)}
 function greet(){if(!$('ov').hidden)return;const h=store.get('sd2_hist',{});
-  if(store.get('sd2_ver','')!==VER){store.set('sd2_ver',VER);if(Object.keys(h).length){showNews();return}}
+  if(store.get('sd2_ver','')!==VER){const nw=nvMM(store.get('sd2_ver',''))!==nvMM(VER);store.set('sd2_ver',VER);if(nw&&Object.keys(h).length){showNews();return}}
   if(store.get('sd2_greet','')===todayKey())return;store.set('sd2_greet',todayKey());
   const ks=Object.keys(h).filter(k=>k<todayKey()).sort();if(!ks.length)return;
   const nk=store.get('sd2_nick',''),gap=Math.round((keyToUTC(todayKey())-keyToUTC(ks[ks.length-1]))/DAY);
@@ -2505,7 +2513,7 @@ else if(location.hash==='#statystyki'){clearHash();store.set('sd2_seen',true);sh
 else if(startDuelFromHash()||startResultFromHash()){store.set('sd2_seen',true)}
 else if(!store.get('sd2_seen',false)){store.set('sd2_seen',true);store.set('sd2_ver',VER);showWelcome()}
 else if(store.get('sd2_moved',0))showMoved();
-else if(store.get('sd2_ver','')!==VER&&Object.keys(store.get('sd2_hist',{})).length){store.set('sd2_ver',VER);showNews()}
+else if(store.get('sd2_ver','')!==VER&&nvMM(store.get('sd2_ver',''))===nvMM(VER)){store.set('sd2_ver',VER)} else if(store.get('sd2_ver','')!==VER&&Object.keys(store.get('sd2_hist',{})).length){store.set('sd2_ver',VER);showNews()}
 else if(wsDue()&&Object.keys(store.get('sd2_hist',{})).length){const k=wsDue();store.set('sd2_ws_seen',todayKey());showWordCard(k)}
 else if(done3(day)&&lvl!==3)showStats();
 else setTimeout(menuHint,800);
