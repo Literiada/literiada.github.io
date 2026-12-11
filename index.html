@@ -2077,7 +2077,7 @@ async function admMerge(src,dst,addOv){try{const {F,db,uid}=await fb();const pd=
     await F.setDoc(F.doc(db,'trash',src.id),{nick:String(src.nick||'?').slice(0,20),p,du:[],ban:false,why:'merge',into:dst.id,inton:String(dst.nick||'').slice(0,20),add,by:uid,byn:myNick(),ts:Date.now()});
     const ad=await F.getDoc(F.doc(db,'adj',dst.id)),cur=ad.exists()?ad.data():{all:0,from:[]};
     await F.setDoc(F.doc(db,'adj',dst.id),{all:(+cur.all||0)+add,from:[...(Array.isArray(cur.from)?cur.from:[]),String(src.nick||'?').slice(0,20)].slice(-20),upd:Date.now()});
-    await F.deleteDoc(F.doc(db,'players',src.id));if(String(src.nick||'').trim().toLowerCase()!==String(dst.nick||'').trim().toLowerCase())await nickDropAdm(String(src.nick||''));RK.cache={};RK.adj=null;toast('Połączono: +'+add+' pkt dla '+dst.nick,3000)}
+    await F.deleteDoc(F.doc(db,'players',src.id));try{await F.deleteDoc(F.doc(db,'klas',src.id))}catch(e){console.warn('klas',e)}if(String(src.nick||'').trim().toLowerCase()!==String(dst.nick||'').trim().toLowerCase())await nickDropAdm(String(src.nick||''));RK.cache={};RK.adj=null;toast('Połączono: +'+add+' pkt dla '+dst.nick,3000)}
   catch(e){console.warn('admin',e);toast('Nie udało się połączyć. Sprawdź, czy zasady Firestore v19.1 są opublikowane.',4000)}
   showRanking('a')}
 async function admDelDuel(id){try{const {F,db}=await fb();await F.deleteDoc(F.doc(db,'duels',id));RK.cache={};toast('Wpis pojedynku usunięty',1800)}catch(e){toast('Nie udało się usunąć wpisu',2400)}rankLoad(true)}
@@ -2204,7 +2204,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='20.5.2';
+const VER='20.5.3';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
