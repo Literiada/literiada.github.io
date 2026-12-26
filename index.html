@@ -1199,11 +1199,16 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
   archOk(){const k=curKey();return mode==='arch'&&k>='2026-12-24'&&k<='2026-12-31'&&todayKey()<='2027-01-06'},
   on(){try{if(TST&&(location.search.includes('xmas=1')||localStorage.getItem('sd2_xmas_force')==='1'))return true}catch(e){}const k=todayKey();return k>=XM.from&&Date.now()<XM.end},
   look(){try{if(TST&&location.search.includes('xmas='))return true}catch(e){}if(XM.on())return true;const k=todayKey();return k>=XM.pre&&Date.now()<XM.end},
-  get(){const o=store.get('sd2_xmas',{b:{}});if(!o.b||typeof o.b!=='object')o.b={};return o},
+  get(){const o=store.get('sd2_xmas',{b:{}});if(!o.b||typeof o.b!=='object')o.b={};
+    // v21.0.5: bombki tylko za zagadki z dni 24–31.12 (dzień albo nadrobione z archiwum). Bombki za starsze zagadki usuwamy wstecz.
+    if(!o.v5){let ch=0;for(const k in o.b){if(k!==XM.SK&&!XM.okK(k.slice(0,10))){delete o.b[k];ch=1}}
+      const d={};for(const k in o.b){const t=k.slice(0,10);if(k!==XM.SK&&XM.okK(t))d[t]=1}o.d=d;if(o.fb&&!XM.fullOf(o))o.fb=0;o.v5=1;store.set('sd2_xmas',o);if(ch)XM.fix=1}
+    return o},
+  okK(k){return k>=XM.from&&k<=XM.to},
   ci(dk){const d=Math.round((Date.parse(dk)-Date.parse(XM.from))/864e5);return((d%7)+7)%7},
-  add(dk,l){const o=XM.get(),k=dk+'_'+l;if(o.b[k]!=null)return null;o.b[k]=XM.ci(todayKey());
+  add(dk,l){if(!XM.okK(dk))return null;const o=XM.get(),k=dk+'_'+l;if(o.b[k]!=null)return null;o.b[k]=XM.ci(todayKey());
     // v21.0: dni, w które gracz zdobył bombkę (do odznaki Pełna choinka)
-    if(!o.d||typeof o.d!=='object')o.d={};const t=todayKey();if(t>=XM.from&&t<=XM.to)o.d[t]=1;
+    if(!o.d||typeof o.d!=='object')o.d={};o.d[dk]=1;
     if(!o.fb&&XM.fullOf(o)){o.fb=1;XM.fullNew=1}store.set('sd2_xmas',o);return k},
   // Pełna choinka: bombka zdobyta w każdy z 8 dni 24–31.12
   days(){const a=[];for(let d=24;d<=31;d++)a.push('2026-12-'+d);return a},
@@ -1240,9 +1245,9 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
   bind(){document.querySelectorAll('#card [data-xs]').forEach(b=>b.onclick=b.dataset.xs==='x'?XM.shareX:b.dataset.xs==='s'?XM.share:XM.card)},
   cnt(){const n=XM.list().filter(x=>x.k!==XM.SK).length;return n+' '+(n===1?'bombka':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'bombki':'bombek')+(XM.star()?' i złota gwiazda':'')},
   card(){const pre=!XM.on();clearTimeout(XM.ct);try{SFX.carol('cicha')}catch(e){}open(`<h2>Moja choinka</h2><div class="xtree xbig">${XM.svg(300)}</div><p class="xcnt">${pre?'Bombki od Wigilii!':XM.cnt()}</p>${pre?'':(XM.full()?'<p style="text-align:center"><span class="xbadge">'+ic('medal',16)+' Pełna choinka</span></p>':`<p class="sub" style="text-align:center">Dni z bombką: ${XM.dcnt()} z 8. Bombka w każdy dzień 24–31.12 = odznaka „Pełna choinka”.</p>`)}<p class="sub">${pre?'Od 24 do 31 grudnia każde odgadnięte hasło to nowa bombka na Twojej choince. Każdy dzień ma inny kolor.':'Każde odgadnięte hasło w Święta to nowa bombka. Każdy dzień ma inny kolor.'}</p>${XM.btns()}<div id="xRank"></div><div class="actions"><button class="main" id="aClose">Zamknij</button></div>`);if(!pre){XM.rank();XM.bind()}},
-  push(){const nick=store.get('sd2_nick','');if(!nick||store.get('sd2_moved',0)||!XM.on())return;const b=Math.min(32,XM.list().length);if(!b)return;
+  push(){const nick=store.get('sd2_nick','');if(!nick||store.get('sd2_moved',0)||!XM.on())return;const b=Math.min(32,XM.list().length);if(!b&&!XM.fix)return;
     fb().then(async({F,db})=>{const r=F.doc(db,'swieta',FBUID);let old=0;try{const g=await F.getDoc(r);if(g.exists())old=+g.data().b||0}catch(e){}
-      if(b<=old)return;await F.setDoc(r,{n:String(nick).slice(0,20),b:Math.min(b,old+4),t:F.serverTimestamp()})}).catch(()=>{})},
+      if(b===old)return;await F.setDoc(r,{n:String(nick).slice(0,20),b:b<old?b:Math.min(b,old+4),t:F.serverTimestamp()})}).catch(()=>{})},
   async rank(){const el=$('xRank');if(!el)return;try{const {F,db}=await fb();const q=await F.getDocs(F.collection(db,'swieta'));
       const L=q.docs.map(d=>({u:d.id,...d.data()})).filter(x=>x.b>0).map(x=>({...x,ts:x.t&&x.t.toMillis?x.t.toMillis():+x.t||0})).sort((a,b)=>b.b-a.b||a.ts-b.ts);
       if(!L.length){el.innerHTML='<p class="sub">Jeszcze nikt nie ma bombek. Bądź pierwszy!</p>';return}
@@ -1288,7 +1293,9 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
     h.innerHTML='<b>Obrazek choinki skopiowany</b><span>Otwórz wpis, kliknij w jego treść i naciśnij <b>Ctrl+V</b> (Mac: Cmd+V).</span><button type="button">Otwórz wpis na X</button>';
     h.querySelector('button').onclick=XM.goX},
   snow(){if(document.querySelector('.xsnow'))return;const d=document.createElement('div');d.className='xsnow';let h='';for(let i=0;i<18;i++)h+=`<i style="left:${(i*53)%100}%;animation-duration:${9+(i*7)%9}s;animation-delay:-${(i*3)%12}s;transform:scale(${.5+(i%4)*.2})"></i>`;d.innerHTML=h;document.body.appendChild(d)},
-  init(){const b=$('bXmas'),m=$('sXmas');if(!b)return;if(m)m.hidden=!XM.look();if(!XM.look()){b.hidden=true;return}b.hidden=false;if(m){m.innerHTML=ic('tree',20)+'Moja choinka';m.onclick=sideGo(XM.card)}b.innerHTML=XM.svg(22);b.onclick=XM.card;XM.snow()}};
+  init(){const b=$('bXmas'),m=$('sXmas');if(!b)return;if(m)m.hidden=!XM.look();if(!XM.look()){b.hidden=true;return}b.hidden=false;if(m){m.innerHTML=ic('tree',20)+'Moja choinka';m.onclick=sideGo(XM.card)}b.innerHTML=XM.svg(22);b.onclick=XM.card;XM.snow();
+    // v21.0.5: korekta liczby bombek w rankingu świątecznym (raz na urządzenie po zmianie zasad)
+    if(XM.on()){XM.get();if(XM.fix||!store.get('sd2_xm_v5p',0))setTimeout(()=>{XM.push();store.set('sd2_xm_v5p',1);XM.fix=0},5000)}}};
 function showResult(won,p){
   if(XM.st){XM.starRes(won);return}
   const v=val(answer), word=`<span class="answer">${answer}</span>`;
@@ -2398,7 +2405,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='21.0.4';
+const VER='21.0.5';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2572,6 +2579,7 @@ function showWelcome(){open(`${logo()}<h2>Witaj w Literiadzie!</h2>
   <div class="actions"><button class="main" id="aClose">Zagraj</button><button id="wFull">Pełna instrukcja</button></div>`);$('wFull').onclick=showHelp}
 // v21.0: krótka karta (3 punkty) + „Więcej” z pełną listą
 function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}</h2><ul class="news">
+  <li><b>Uczciwsze bombki.</b> Bombki dają tylko hasła z dni świątecznych 24–31.12: rozegrane w swoim dniu albo nadrobione w archiwum. Zagadki sprzed 24.12 bombek nie dają, a wcześniej przyznane za nie bombki zostały usunięte. Każdy może zebrać tyle samo.</li>
   <li><b>${ic('tree',14)} Świąteczna choinka.</b> Od Wigilii do Sylwestra każde odgadnięte hasło wiesza na Twojej choince nową bombkę. Znajdziesz ją w podsumowaniu dnia, w menu ☰ i pod ikoną w nagłówku.</li>
   <li><b>${ic('calx',14)} Sezon 2026.</b> W rankingu obok „Łącznie” jest zakładka Sezon 2026. Zamyka się 31.12 o 23:59, a każda bombka doda wtedy 15 pkt. Potem rusza Sezon 2027.</li>
   <li><b>${ic('swords',14)} Pojedynki pod ręką.</b> Nowa ikona w nagłówku z czerwoną kropką, gdy czeka na Ciebie wyzwanie, i przycisk „Pojedynek” w podsumowaniu dnia.</li></ul>
@@ -2585,7 +2593,7 @@ function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}<
   <li><b>Pochwal się choinką.</b> Obrazek choinki wyślesz przez dowolną aplikację albo jako wpis na X.</li>
   <li><b>Świąteczne dźwięki.</b> Dzwoneczek przy nowej bombce i świąteczna melodia po każdym odgadniętym haśle. „Cicha noc” gra też przy otwarciu choinki. Wyciszenie gry wycisza też je.</li>
   <li><b>Etykiety w archiwum.</b> Podsumowanie dnia z archiwum pokazuje zdobyte Błyski geniuszu i Snajpera.</li>
-  <li><b>Gra na luzie i pojedynki</b> nie dają bombek. Bombkę daje hasło dnia i archiwum, także odgadnięte kołem ratunkowym.</li></ul>
+  <li><b>Gra na luzie i pojedynki</b> nie dają bombek. Bombkę daje hasło z dni 24–31.12, także nadrobione w archiwum i odgadnięte kołem ratunkowym. Zagadki sprzed 24.12 bombek nie dają.</li></ul>
   <div class="actions"><button class="main" id="aClose">Gramy!</button></div>`);
   $('nMore').onclick=()=>{const l=$('nList'),o=l.hidden;l.hidden=!o;$('nMore').textContent=o?'Mniej ▴':'Więcej ▾';$('nMore').setAttribute('aria-expanded',String(o))}}
 // ---- v21.0: karta zamknięcia Sezonu 2026 – raz dziennie 29–31.12 do 23:59
@@ -2627,7 +2635,7 @@ const NY={t0:Date.parse('2027-01-01T00:00:00+01:00'),from:Date.parse('2026-12-31
 function showS26(){const k=todayKey(),last=k==='2026-12-31',v=SZ.vals(),nb=Object.keys((store.get('sd2_xmas',{})||{}).b||{}).length;
   open(`<div class="step">Sezon 2026</div><h2>${ic('calx',20)} ${last?'Dziś o 23:59 zamykamy Sezon 2026':'Sezon 2026 kończy się 31.12 o 23:59'}</h2>
   <p>Twój Sezon 2026: <b>${v.a} pkt</b>. Bombki na choince: <b>${nb}</b>${nb?' → przy zamknięciu dostaniesz <b>+'+nb*15+' pkt</b>':''}.</p>
-  <p>Każda bombka to 15 pkt doliczonych do tabeli Sezonu 2026. ${last?'Masz jeszcze dziś czas na kolejne bombki: hasła dnia i archiwum.':'Do Sylwestra każde odgadnięte hasło dnia i z archiwum dokłada bombkę.'} Wynik Sezonu 2026 zostanie potem zamrożony, a od 1 stycznia rusza Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
+  <p>Każda bombka to 15 pkt doliczonych do tabeli Sezonu 2026. ${last?'Masz jeszcze dziś czas na kolejne bombki: hasła dnia i nadrobione hasła z dni 24–31.12.':'Do Sylwestra każde odgadnięte hasło z dni 24–31.12 dokłada bombkę, także nadrobione w archiwum.'} Wynik Sezonu 2026 zostanie potem zamrożony, a od 1 stycznia rusza Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
   <div class="actions"><button class="main" id="aClose">Gramy!</button><button id="s26Rk">Zobacz Sezon 2026</button></div>`);$('s26Rk').onclick=()=>showRanking('s6')}
 function greet(){if(!$('ov').hidden)return;const h=store.get('sd2_hist',{});
   if(store.get('sd2_ver','')!==VER){const nw=nvMM(store.get('sd2_ver',''))!==nvMM(VER);store.set('sd2_ver',VER);if(nw&&Object.keys(h).length){showNews();return}}
