@@ -1295,7 +1295,7 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
   snow(){if(document.querySelector('.xsnow'))return;const d=document.createElement('div');d.className='xsnow';let h='';for(let i=0;i<18;i++)h+=`<i style="left:${(i*53)%100}%;animation-duration:${9+(i*7)%9}s;animation-delay:-${(i*3)%12}s;transform:scale(${.5+(i%4)*.2})"></i>`;d.innerHTML=h;document.body.appendChild(d)},
   init(){const b=$('bXmas'),m=$('sXmas');if(!b)return;if(m)m.hidden=!XM.look();if(!XM.look()){b.hidden=true;return}b.hidden=false;if(m){m.innerHTML=ic('tree',20)+'Moja choinka';m.onclick=sideGo(XM.card)}b.innerHTML=XM.svg(22);b.onclick=XM.card;XM.snow();
     // v21.0.5: korekta liczby bombek w rankingu świątecznym (raz na urządzenie po zmianie zasad)
-    if(XM.on()){XM.get();if(XM.fix||!store.get('sd2_xm_v5p',0))setTimeout(()=>{XM.push();store.set('sd2_xm_v5p',1);XM.fix=0},5000)}}};
+    if(XM.on()){XM.get();setTimeout(()=>{XM.fix=1;XM.push();XM.fix=0},5000)}}};
 function showResult(won,p){
   if(XM.st){XM.starRes(won);return}
   const v=val(answer), word=`<span class="answer">${answer}</span>`;
@@ -2405,7 +2405,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='21.0.5';
+const VER='21.0.6';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
