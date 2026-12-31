@@ -1,0 +1,659 @@
+rules_version = '2';
+// Literiada – zasady Firestore v21.1 (2026-12-26)
+// v21.1: Turniej Trzech Króli – kolekcje tour, tgame, tpriv, tset oraz pole t27 w adj
+// Literiada – zasady Firestore v21.0.6 (2026-12-26)
+// v21.0.6: ranking świąteczny – liczba bombek może też spadać (korekta bombek za zagadki sprzed 24.12)
+// Literiada – zasady Firestore v20.5.8 (2026-12-12)
+// v20.5.8: klasyfikacje na dwóch kartkach (klas + klas2) – jedna kartka przekraczała limit złożoności reguł
+// v20.5: znacznik czasu serwera (sts) obowiązkowy; Snajperzy i Sparingi w klas; wynik pojedynku także od gracza spoza rankingu (v = wartość nieodgadniętego słowa); statystyka haseł wstat
+// v20.4: limity tempa – znacznik czasu serwera (sts) i min. 2 s odstępu między zapisami gracza, klasyfikacji i licznika zaproszeń
+// Okres przejściowy: sts jest opcjonalny (stare wersje gry w pamięci przeglądarek); w v20.5 będzie obowiązkowy.
+// Kto raz zapisał z sts, nie może go już pominąć.
+// v20.1: audyt bezpieczeństwa – odczyt tylko dla zalogowanych, limity zgłoszeń i liczników,
+// walidacja typów, filtr znaków nicku, mniej odczytów przy zapisie gracza
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- v18: funkcje pomocnicze
+    // czas wysłany przez telefon musi się zgadzać z czasem serwera (±10 minut)
+    function nearNow(ts) {
+      return ts is int
+        && ts > request.time.toMillis() - 600000
+        && ts < request.time.toMillis() + 600000;
+    }
+    // mapa z jednym wpisem {klucz: wartość}, np. dd: {"2026-11-19": 245}
+    function oneVal(m, mx) {
+      return m is map && m.size() <= 1
+        && (m.size() == 0
+            || (m.keys()[0].matches('^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$')
+                && m.values()[0] is int && m.values()[0] >= 0 && m.values()[0] <= mx));
+    }
+    // v18.1: twórca gry = dokument w kolekcji admins o identyfikatorze urządzenia
+    // v19.1: role w polu role: brak/'admin' = twórca gry, 'admin2' = admin bez znaczka, 'vice' = Opiekun gry
+    function roleOf(uid) {
+      return get(/databases/$(database)/documents/admins/$(uid)).data.get('role', 'admin');
+    }
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && roleOf(request.auth.uid) in ['admin', 'admin2'];
+    }
+    function isStaff() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function nickOf(uid) {
+      return get(/databases/$(database)/documents/players/$(uid)).data.nick;
+    }
+    // data (rrrr-mm-dd) najwyżej dzień od dzisiejszej
+    function dayNear(dk) {
+      return dk is string && dk.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && timestamp.date(int(dk.split('-')[0]), int(dk.split('-')[1]), int(dk.split('-')[2])) > request.time - duration.value(2, 'd')
+        && timestamp.date(int(dk.split('-')[0]), int(dk.split('-')[1]), int(dk.split('-')[2])) < request.time + duration.value(1, 'd');
+    }
+
+    // v20.1: pseudonim – litery (także polskie i łacińskie z akcentami), cyfry, spacja, _ . -
+    // bez spacji na brzegach, 2–20 znaków; bez znaków niewidocznych, RTL i HTML
+    // v20.4: limit tempa. sts = czas serwera ustawiany przez grę (serverTimestamp).
+    // Jeśli zapis ma sts: musi równać się czasowi serwera i być min. 2 s po poprzednim.
+    // Jeśli poprzedni zapis miał sts, nowy też musi go mieć.
+    function paced() {
+      return request.resource.data.sts == request.time
+        && (resource == null || !('sts' in resource.data)
+            || request.time > resource.data.sts + duration.value(2, 's'));
+    }
+
+    function nickOk(n) {
+      return n is string && n.size() >= 2 && n.size() <= 20
+        && n.matches('^[A-Za-z0-9À-ſ_.-]([A-Za-z0-9À-ſ _.-]*[A-Za-z0-9À-ſ_.-])$');
+    }
+
+    match /players/{uid} {
+      allow read: if request.auth != null;
+      // v20.1: najpierw reguła właściciela (zwykły gracz nie płaci odczytami za sprawdzanie roli admina)
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/bans/$(uid))
+        && request.resource.data.keys().hasOnly(['nick', 'all', 'days', 'dd', 'ww', 'mm', 'sv', 'hl', 'prev', 'upd', 'sts'])
+        // v19.1: prev = identyfikator poprzedniego urządzenia (po przeniesieniu wyników)
+        && (!('prev' in request.resource.data) || (request.resource.data.prev is string
+            && request.resource.data.prev.size() <= 128))
+        // v20.1: nowy lub zmieniony nick musi przejść filtr znaków; dotychczasowy nick zostaje bez zmian
+        && ((resource != null && resource.data.nick == request.resource.data.nick)
+            || nickOk(request.resource.data.nick))
+        && request.resource.data.nick is string
+        && request.resource.data.nick.size() >= 2 && request.resource.data.nick.size() <= 20
+        && request.resource.data.all is int
+        && request.resource.data.all >= 0
+        // v19: łącznie najwyżej 561 pkt za każdy dzień od startu gry (546 + bonus dnia 15)
+        && request.resource.data.all <= ((request.time.toMillis() - 1792879200000) / 86400000 + 2) * 561
+        && request.resource.data.days is map && request.resource.data.days.size() <= 70
+        // punkty dnia, tygodnia i miesiąca z limitem (v19: z bonusem dnia)
+        && (!('dd' in request.resource.data) || oneVal(request.resource.data.dd, 561))
+        && (!('ww' in request.resource.data) || oneVal(request.resource.data.ww, 3927))
+        && (!('mm' in request.resource.data) || oneVal(request.resource.data.mm, 17391))
+        // v19: odgadnięte dziś poziomy (maska 0–15) i licznik pomocnej dłoni
+        && (!('sv' in request.resource.data) || oneVal(request.resource.data.sv, 15))
+        && (!('hl' in request.resource.data) || (request.resource.data.hl is int
+            && request.resource.data.hl >= 0 && request.resource.data.hl <= 100000))
+        && request.resource.data.upd is int
+        && paced();
+      // v19.1: admin może odtworzyć wpis gracza z Kosza albo z kopii bazy
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['nick', 'all', 'days', 'dd', 'ww', 'mm', 'sv', 'hl', 'prev', 'upd', 'sts'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 20;
+      allow delete: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+    }
+
+    match /duels/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.su == request.auth.uid
+        && id.size() <= 160
+        && id.matches('.*_' + request.auth.uid)
+        && request.resource.data.keys().hasOnly(['au', 'an', 'sn', 'su', 'res', 'tries', 'pts', 'ts', 'v'])
+        // v20.5: wartość nieodgadniętego słowa (Sparingi autora)
+        && (!('v' in request.resource.data) || (request.resource.data.v is int
+            && request.resource.data.v >= 1 && request.resource.data.v <= 60 && request.resource.data.res == 'lost'))
+        // v20.1: autor zagadki to uid (tekst do 64 znaków) albo brak
+        && (request.resource.data.au == null
+            || (request.resource.data.au is string && request.resource.data.au.size() <= 64))
+        && request.resource.data.an is string && request.resource.data.an.size() <= 20
+        // v18 (W4): wynik dopisuje tylko gracz z rankingu, pod własnym nickiem, z bieżącym czasem
+        // v20.5: gracz z rankingu pod własnym nickiem; gracz spoza rankingu pod podpisem (2–20 znaków)
+        && (exists(/databases/$(database)/documents/players/$(request.auth.uid))
+            ? request.resource.data.sn == nickOf(request.auth.uid)
+            : (request.resource.data.sn is string && request.resource.data.sn.size() >= 1 && request.resource.data.sn.size() <= 20))
+        && request.resource.data.res in ['won', 'lost']
+        && request.resource.data.tries is int && request.resource.data.tries >= 0 && request.resource.data.tries <= 6
+        && request.resource.data.pts is int && request.resource.data.pts >= 0 && request.resource.data.pts <= 600
+        && nearNow(request.resource.data.ts);
+      // v19.1: admin odtwarza pojedynki gracza z Kosza albo z kopii bazy
+      allow create: if isAdmin();
+      allow update: if false;
+      allow delete: if (request.auth != null
+        && (resource.data.su == request.auth.uid || resource.data.au == request.auth.uid)) || isAdmin();
+    }
+
+    match /invites/{uid} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['ref', 'ts'])
+        && request.resource.data.ref is string
+        && request.resource.data.ref.size() > 0 && request.resource.data.ref.size() <= 64
+        && request.resource.data.ref != uid
+        && request.resource.data.ts is int;
+      allow update, delete: if false;
+    }
+
+    match /invsent/{uid} {
+      allow read: if request.auth != null;
+      // v20.1: licznik rośnie tylko o 1 na zapis (pierwszy zapis tworzy n = 1)
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'upd', 'sts'])
+        && request.resource.data.n == 1
+        && request.resource.data.upd is int
+        && paced();
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'upd', 'sts'])
+        && request.resource.data.n is int
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.n <= 100000
+        && request.resource.data.upd is int
+        && paced();
+      allow delete: if false;
+    }
+
+    // Wyzwania z rankingu
+    match /challenges/{id} {
+      allow read: if isAdmin() || (request.auth != null
+        && (resource.data.fu == request.auth.uid || resource.data.tu == request.auth.uid));
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['fu', 'fn', 'tu', 'tn', 'w', 'dk', 'st', 'ts'])
+        && request.resource.data.fu == request.auth.uid
+        && request.resource.data.tu is string && request.resource.data.tu != request.auth.uid
+        && id == request.resource.data.fu + '_' + request.resource.data.tu + '_' + request.resource.data.dk
+        && request.resource.data.st == 'new'
+        // v18 (W3): hasło z polskich liter, data i czas zgodne z serwerem, prawdziwe nicki
+        && request.resource.data.w is string && request.resource.data.w.matches('^[a-ząćęłńóśźż]{5}$')
+        && dayNear(request.resource.data.dk)
+        && nearNow(request.resource.data.ts)
+        && request.resource.data.fn == nickOf(request.auth.uid)
+        && request.resource.data.tn == nickOf(request.resource.data.tu)
+        && !exists(/databases/$(database)/documents/chset/$(request.resource.data.tu));
+      allow update: if request.auth != null
+        && resource.data.tu == request.auth.uid
+        && resource.data.st in ['new', 'acc']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'res', 'tries', 'pts', 'upd'])
+        && request.resource.data.st in ['acc', 'rej', 'done']
+        // v20.1: wynik wyzwania z typami i zakresami
+        && (!('res' in request.resource.data) || request.resource.data.res in ['won', 'lost'])
+        && (!('tries' in request.resource.data) || (request.resource.data.tries is int
+            && request.resource.data.tries >= 0 && request.resource.data.tries <= 6))
+        && (!('pts' in request.resource.data) || (request.resource.data.pts is int
+            && request.resource.data.pts >= 0 && request.resource.data.pts <= 600))
+        && (!('upd' in request.resource.data) || request.resource.data.upd is int);
+      allow delete: if (request.auth != null
+        && (resource.data.fu == request.auth.uid || resource.data.tu == request.auth.uid)) || isAdmin();
+    }
+
+    // "Przyjmuję wyzwania: nie" (dokument istnieje tylko u tych, którzy wyłączyli)
+    match /chset/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && (request.resource == null || request.resource.data.keys().hasOnly(['off', 'upd']));
+    }
+
+    // v19: Pomocna dłoń – prośba o jedną literę (ru = proszący, hu = pomocnik)
+    match /helps/{id} {
+      allow read: if isAdmin() || (request.auth != null
+        && (resource.data.ru == request.auth.uid || resource.data.hu == request.auth.uid));
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['ru', 'rn', 'hu', 'hn', 'dk', 'lv', 'pat', 'st', 'ts'])
+        && request.resource.data.ru == request.auth.uid
+        && request.resource.data.hu is string && request.resource.data.hu != request.auth.uid
+        && request.resource.data.lv is int && request.resource.data.lv >= 0 && request.resource.data.lv <= 3
+        && id == request.auth.uid + '_' + request.resource.data.dk + '_' + string(request.resource.data.lv)
+        && request.resource.data.st == 'new'
+        && request.resource.data.pat is list && request.resource.data.pat.size() <= 7
+        && dayNear(request.resource.data.dk)
+        && nearNow(request.resource.data.ts)
+        && request.resource.data.rn == nickOf(request.auth.uid)
+        && request.resource.data.hn == nickOf(request.resource.data.hu);
+      // pomocnik odpowiada: podaje tylko pozycję litery (0–4) albo odmawia
+      allow update: if request.auth != null
+        && resource.data.hu == request.auth.uid
+        && resource.data.st == 'new'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'pos', 'upd'])
+        && (request.resource.data.st == 'rej'
+            || (request.resource.data.st == 'done' && request.resource.data.pos is int
+                && request.resource.data.pos >= 0 && request.resource.data.pos <= 4));
+      allow delete: if (request.auth != null
+        && (resource.data.ru == request.auth.uid || resource.data.hu == request.auth.uid)) || isAdmin();
+    }
+
+    // v18.1: lista twórców gry; v19.1: admin nadaje w grze role 'admin2' i 'vice'
+    // (twórcę gry, czyli dokument bez pola role, można zmienić tylko w konsoli Firebase)
+    match /admins/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if isAdmin()
+        && uid != request.auth.uid
+        && (resource == null || resource.data.get('role', 'admin') != 'admin')
+        && request.resource.data.keys().hasOnly(['role', 'nick', 'by', 'ts'])
+        && request.resource.data.role in ['admin2', 'vice']
+        && request.resource.data.by == request.auth.uid;
+      allow delete: if isAdmin()
+        && uid != request.auth.uid
+        && resource.data.get('role', 'admin') != 'admin';
+    }
+
+    // v19.1: zgłoszenia graczy (formatka Pomoc i przycisk Zgłoś u Opiekuna gry)
+    match /reports/{id} {
+      allow read: if isStaff()
+        || (request.auth != null && resource.data.ru == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.ru == request.auth.uid
+        // v20.1: id = uid_RRRR-MM-DD_n, data z bieżącego dnia; zwykły gracz do 3 zgłoszeń dziennie, zespół do 20
+        && id.matches(request.auth.uid + '_[0-9]{4}-[0-9]{2}-[0-9]{2}_([1-9]|1[0-9]|20)')
+        && dayNear(id.split('_')[1])
+        && int(id.split('_')[2]) >= 1
+        && (int(id.split('_')[2]) <= 3 || (isStaff() && int(id.split('_')[2]) <= 20))
+        && request.resource.data.keys().hasOnly(['k', 't', 'ru', 'rn', 'm', 'st', 'ts', 'tu', 'tn'])
+        && request.resource.data.k in ['bug', 'score', 'word', 'q', 'idea', 'other', 'player']
+        && request.resource.data.t is string && request.resource.data.t.size() >= 1 && request.resource.data.t.size() <= 500
+        && request.resource.data.rn is string && request.resource.data.rn.size() <= 20
+        // v20.1: dane urządzenia – tylko znane pola, krótkie teksty
+        && request.resource.data.m is map
+        && request.resource.data.m.keys().hasOnly(['v', 'os', 'br', 'ic', 'w'])
+        && request.resource.data.m.get('v', '') is string && request.resource.data.m.get('v', '').size() <= 40
+        && request.resource.data.m.get('os', '') is string && request.resource.data.m.get('os', '').size() <= 40
+        && request.resource.data.m.get('br', '') is string && request.resource.data.m.get('br', '').size() <= 40
+        && request.resource.data.m.get('w', '') is string && request.resource.data.m.get('w', '').size() <= 40
+        && request.resource.data.m.get('ic', false) is bool
+        && (!('tu' in request.resource.data) || (request.resource.data.tu is string && request.resource.data.tu.size() <= 64))
+        && (!('tn' in request.resource.data) || (request.resource.data.tn is string && request.resource.data.tn.size() <= 20))
+        // zwykłe zgłoszenie startuje jako 'new'; zgłoszenie gracza od Opiekuna od razu trafia 'do Radka'
+        && (request.resource.data.st == 'new' || (request.resource.data.k == 'player' && request.resource.data.st == 'radek'))
+        && (request.resource.data.k != 'player' || isStaff())
+        && nearNow(request.resource.data.ts);
+      // zespół: status i odpowiedź
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'ans', 'ab', 'seen', 'upd'])
+        && request.resource.data.st in ['new', 'prog', 'radek', 'done', 'rej']
+        && (!('ans' in request.resource.data) || (request.resource.data.ans is string && request.resource.data.ans.size() <= 500));
+      // gracz: tylko znacznik „odpowiedź przeczytana”
+      allow update: if request.auth != null && resource.data.ru == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
+        && request.resource.data.seen == true;
+      allow delete: if isAdmin();
+    }
+
+    // v19.1: Kosz – kopia usuniętego lub połączonego gracza (30 dni)
+    match /trash/{uid} {
+      allow read, write: if isAdmin();
+    }
+
+    // v19.1: punkty dopisane przy łączeniu wpisów (ranking „Łącznie”)
+    match /adj/{uid} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // v19.1: ustawienia gry (np. Telegram do pilnych spraw)
+    match /cfg/{id} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // v18.1: gracze zablokowani w rankingu przez twórcę gry
+    match /bans/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['nick', 'by', 'ts'])
+        && request.resource.data.by == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+    // ---- v20.2 / v20.5.8: klasyfikacje poboczne, kartka 1 – Błysk geniuszu (f…), Prokrastynacja (p…), 1. próba (f1…)
+    // v20.5.8: jedna duża kartka przekraczała limit złożoności reguł – podział na klas i klas2
+    match /klas/{uid} {
+      function kOne(m, mx) {
+        return m is map && m.size() <= 1
+          && (m.size() == 0 || (m.keys()[0] is string && m.keys()[0].size() <= 10
+              && m.values()[0] is int && m.values()[0] >= 0 && m.values()[0] <= mx));
+      }
+      function kAll(v) {
+        return v is int && v >= 0
+          && v <= ((request.time.toMillis() - 1792879200000) / 86400000 + 2) * 4;
+      }
+      function kPaced() {
+        return request.resource.data.sts == request.time
+          && (resource == null || !('sts' in resource.data)
+              || request.time > resource.data.sts + duration.value(2, 's'));
+      }
+      function kNum(v, mx) { return v is int && v >= 0 && v <= mx; }
+      function kAdm() {
+        return request.auth != null
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', 'admin') in ['admin', 'admin2'];
+      }
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/bans/$(uid))
+        && request.resource.data.keys().hasOnly(['nick', 'fa', 'pa', 'fd', 'fw', 'fm', 'pd', 'pw', 'pm', 'f1a', 'f1m', 'prev', 'upd', 'sts'])
+        && request.resource.data.nick == get(/databases/$(database)/documents/players/$(uid)).data.nick
+        && (!('fa' in request.resource.data) || kAll(request.resource.data.fa))
+        && (!('pa' in request.resource.data) || kAll(request.resource.data.pa))
+        && (!('fd' in request.resource.data) || kOne(request.resource.data.fd, 4))
+        && (!('fw' in request.resource.data) || kOne(request.resource.data.fw, 28))
+        && (!('fm' in request.resource.data) || kOne(request.resource.data.fm, 124))
+        && (!('pd' in request.resource.data) || kOne(request.resource.data.pd, 4))
+        && (!('pw' in request.resource.data) || kOne(request.resource.data.pw, 28))
+        && (!('pm' in request.resource.data) || kOne(request.resource.data.pm, 124))
+        && (!('f1a' in request.resource.data) || kAll(request.resource.data.f1a))
+        && (!('f1m' in request.resource.data) || kOne(request.resource.data.f1m, 124))
+        && (!('prev' in request.resource.data) || (request.resource.data.prev is string
+            && request.resource.data.prev.size() <= 128))
+        && request.resource.data.upd is int
+        && kPaced();
+      allow delete: if (request.auth != null && request.auth.uid == uid) || kAdm();
+    }
+
+    // ---- v20.5.8: klasyfikacje poboczne, kartka 2 – Snajperzy (s…) i Sparingi (r…)
+    match /klas2/{uid} {
+      function kOne(m, mx) {
+        return m is map && m.size() <= 1
+          && (m.size() == 0 || (m.keys()[0] is string && m.keys()[0].size() <= 10
+              && m.values()[0] is int && m.values()[0] >= 0 && m.values()[0] <= mx));
+      }
+      function kAll(v) {
+        return v is int && v >= 0
+          && v <= ((request.time.toMillis() - 1792879200000) / 86400000 + 2) * 4;
+      }
+      function kPaced() {
+        return request.resource.data.sts == request.time
+          && (resource == null || !('sts' in resource.data)
+              || request.time > resource.data.sts + duration.value(2, 's'));
+      }
+      function kNum(v, mx) { return v is int && v >= 0 && v <= mx; }
+      function kAdm() {
+        return request.auth != null
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', 'admin') in ['admin', 'admin2'];
+      }
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/bans/$(uid))
+        && request.resource.data.keys().hasOnly(['nick', 'sa', 'sd', 'sw', 'sm', 'ra', 'rd', 'rw', 'rm', 'rn', 'rc', 'rx', 'prev', 'upd', 'sts'])
+        && request.resource.data.nick == get(/databases/$(database)/documents/players/$(uid)).data.nick
+        && (!('sa' in request.resource.data) || kAll(request.resource.data.sa))
+        && (!('sd' in request.resource.data) || kOne(request.resource.data.sd, 4))
+        && (!('sw' in request.resource.data) || kOne(request.resource.data.sw, 28))
+        && (!('sm' in request.resource.data) || kOne(request.resource.data.sm, 124))
+        && (!('ra' in request.resource.data) || kNum(request.resource.data.ra, 10000000))
+        && (!('rd' in request.resource.data) || kOne(request.resource.data.rd, 10000000))
+        && (!('rw' in request.resource.data) || kOne(request.resource.data.rw, 10000000))
+        && (!('rm' in request.resource.data) || kOne(request.resource.data.rm, 10000000))
+        && (!('rn' in request.resource.data) || kNum(request.resource.data.rn, 1000000))
+        && (!('rc' in request.resource.data) || kNum(request.resource.data.rc, 1000000))
+        && (!('rx' in request.resource.data) || kNum(request.resource.data.rx, 1000000))
+        && (!('prev' in request.resource.data) || (request.resource.data.prev is string
+            && request.resource.data.prev.size() <= 128))
+        && request.resource.data.upd is int
+        && kPaced();
+      allow delete: if (request.auth != null && request.auth.uid == uid) || kAdm();
+    }
+
+    // v20.5: statystyka haseł – wstat/{RRRR-MM-DD}_{poziom 0–3} = { n: grało, w: odgadło, t: suma prób }
+    // każdy zapis dokłada dokładnie jednego gracza (n + 1), w o 0 lub 1, t o 1–7 prób
+    match /wstat/{sid} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && sid.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-3]$')
+        && dayNear(sid.split('_')[0])
+        && request.resource.data.keys().hasOnly(['n', 'w', 't'])
+        && request.resource.data.n == 1
+        && request.resource.data.w in [0, 1]
+        && request.resource.data.t is int && request.resource.data.t >= 1 && request.resource.data.t <= 7;
+      allow update: if request.auth != null
+        && dayNear(sid.split('_')[0])
+        && request.resource.data.keys().hasOnly(['n', 'w', 't'])
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.w - resource.data.w in [0, 1]
+        && request.resource.data.t - resource.data.t >= 1 && request.resource.data.t - resource.data.t <= 7;
+      allow delete: if isAdmin();
+    }
+
+    // v20.3: unikalne pseudonimy. Dokument nicks/{n-<pseudonim małymi literami, spacja jako ~>} = { uid, ts }.
+    // Pierwszy, kto go założy, jest właścicielem; inni nie mogą go ani nadpisać, ani usunąć (poza adminem).
+    match /nicks/{nid} {
+      function nAdm() {
+        return request.auth != null
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', 'admin') in ['admin', 'admin2'];
+      }
+      function nOk() {
+        return request.auth != null
+          && nid.matches('^n-[^/]{2,20}$')
+          && request.resource.data.keys().hasOnly(['uid', 'ts'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.ts is int
+          && !exists(/databases/$(database)/documents/bans/$(request.auth.uid));
+      }
+      allow get: if request.auth != null;
+      allow create: if nOk();
+      allow update: if nOk() && resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || nAdm());
+    }
+
+// v21.0 Święta – ranking świąteczny (PRODUKCJA literiada-80262: 24.12 00:00 – 31.12 23:59)
+// Wklej wewnątrz: match /databases/{database}/documents { ... }  (obok innych bloków match)
+    function swOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['n','b','t'])
+        && d.n is string && d.n.size() >= 1 && d.n.size() <= 20
+        && d.b is int && d.b >= 0 && d.b <= 32
+        && d.t == request.time
+        && request.time.toMillis() >= 1798066800000
+        && request.time.toMillis() < 1798757940000;
+    }
+    match /swieta/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid && swOk()
+        && request.resource.data.b <= 4;
+      allow update: if request.auth != null && request.auth.uid == uid && swOk()
+        // v21.0.6: wzrost najwyżej o 4 na zapis albo korekta w dół (tylko własnej choinki)
+        && ((request.resource.data.b > resource.data.b
+             && request.resource.data.b <= resource.data.b + 4)
+            || request.resource.data.b < resource.data.b);
+      allow delete: if false;
+    }
+
+// v21.0 Sezony – kolekcja sezon (PRODUKCJA literiada-80262: zamknięcie Sezonu 2026 31.12 23:59)
+// Wklej PRZED przedostatnią klamrą pliku, obok bloku swieta
+    function szOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['n','a','b','t'])
+        && d.n is string && d.n.size() >= 1 && d.n.size() <= 20
+        && d.a is int && d.a >= 0 && d.a <= 500000
+        && d.b is int && d.b >= 0 && d.b <= 500000
+        && d.t == request.time;
+    }
+    match /sezon/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid && szOk()
+        && (request.time.toMillis() >= 1798757940000 || request.resource.data.b == 0);
+      allow update: if request.auth != null && request.auth.uid == uid && szOk()
+        && (request.time.toMillis() >= 1798757940000
+              ? request.resource.data.a == resource.data.a
+              : request.resource.data.b == 0);
+      allow delete: if false;
+    }
+
+    // ==== v21.1 Turniej Trzech Króli: tour, tgame, tpriv, tset oraz pole t27 w adj ====
+    function tStaff() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function tAdmin() {
+      return tStaff() && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', 'admin') != 'vice';
+    }
+    function tDoc(t) {
+      return get(/databases/$(database)/documents/tour/$(t)).data;
+    }
+    function tKey(d) {
+      return d.t + '_' + d.r + '_' + string(d.x) + '_' + d.fu + '_' + d.tu;
+    }
+    // termin etapu wg zegara serwera; x = 1 to dogrywka (tylko puchar, dodatkowy czas xms)
+    function tWin(d) {
+      let T = tDoc(d.t);
+      let ms = request.time.toMillis();
+      return T.fin == false && ms >= T.t0[d.r] && ms < T.dl[d.r] + d.x * T.xms
+        && (d.x == 0 || d.r in ['QF', 'SF', 'F']);
+    }
+    function tPair(d) {
+      let l = tDoc(d.t).r[d.r];
+      return (d.fu + '|' + d.tu) in l || (d.tu + '|' + d.fu) in l;
+    }
+    function tOut(t, u, r) {
+      return exists(/databases/$(database)/documents/tset/$(t + '_' + u))
+        && (get(/databases/$(database)/documents/tset/$(t + '_' + u)).data.get('wd', false) == true
+          || r in get(/databases/$(database)/documents/tset/$(t + '_' + u)).data.get('ff', []));
+    }
+    // mecz bez rezygnacji żadnej ze stron (w dogrywce poddane rundy zapisane są z literą x)
+    function tFree(d) {
+      return !tOut(d.t, d.fu, d.r + (d.x == 1 ? 'x' : '')) && !tOut(d.t, d.tu, d.r + (d.x == 1 ? 'x' : ''));
+    }
+    // dogrywka tylko po remisie w meczu
+    function tDraw(d) {
+      let a = get(/databases/$(database)/documents/tgame/$(d.t + '_' + d.r + '_0_' + d.fu + '_' + d.tu)).data;
+      let b = get(/databases/$(database)/documents/tgame/$(d.t + '_' + d.r + '_0_' + d.tu + '_' + d.fu)).data;
+      return a.st == 'done' && b.st == 'done' && a.res == b.res
+        && (a.res == 'lost' || (a.tries == b.tries && a.pts == b.pts));
+    }
+    // hasło wysyła fu; dogrywkę zakłada grający (tu)
+    function tAuthor(d) {
+      return (d.x == 0 && d.fu == request.auth.uid) || (d.x == 1 && d.tu == request.auth.uid);
+    }
+    function tRes(n, p) {
+      return n.tries is int && n.tries >= 1 && n.tries <= 6 && n.tries == p.g.size() && n.pts is int
+        && ((n.res == 'won' && p.g[n.tries - 1] == p.w && n.pts > 0
+            && n.pts <= 28 * (7 - n.tries) && n.pts % (7 - n.tries) == 0)
+          || (n.res == 'lost' && n.tries == 6 && !(p.w in p.g) && n.pts == 0));
+    }
+
+    match /tour/{t} {
+      allow read: if request.auth != null;
+      allow create: if tStaff();
+      allow update: if tAdmin()
+        || (tStaff() && resource.data.fin == false && request.resource.data.p == resource.data.p);
+      allow delete: if tAdmin();
+    }
+
+    // wyniki meczów, jawne (bez haseł i prób)
+    match /tgame/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['t', 'r', 'x', 'fu', 'tu', 'st', 'ts'])
+        && request.resource.data.x in [0, 1]
+        && request.resource.data.st == 'new'
+        && request.resource.data.ts == request.time
+        && id == tKey(request.resource.data)
+        && tAuthor(request.resource.data)
+        && tPair(request.resource.data)
+        && tWin(request.resource.data)
+        && tFree(request.resource.data)
+        && existsAfter(/databases/$(database)/documents/tpriv/$(id))
+        && (request.resource.data.x == 0 || tDraw(request.resource.data));
+      allow update: if request.auth != null
+        && resource.data.tu == request.auth.uid
+        && resource.data.st == 'new'
+        && request.resource.data.st == 'done'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'res', 'tries', 'pts', 'upd'])
+        && request.resource.data.upd == request.time
+        && tWin(resource.data)
+        && tFree(resource.data)
+        && tRes(request.resource.data, getAfter(/databases/$(database)/documents/tpriv/$(id)).data);
+      // zgłoszenie hasła spoza słownika: odkrywa hasło, a gra każdego gracza sama sprawdza słownik
+      allow update: if request.auth != null
+        && resource.data.tu == request.auth.uid && resource.data.x == 0
+        && resource.data.st == 'new' && request.resource.data.st == 'bad'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'w', 'upd'])
+        && request.resource.data.upd == request.time
+        && tWin(resource.data)
+        && tFree(resource.data)
+        && request.resource.data.w == get(/databases/$(database)/documents/tpriv/$(id)).data.w;
+      allow delete: if tAdmin();
+    }
+
+    // hasła i próby: widzi tylko para, a po zakończeniu turnieju każdy
+    match /tpriv/{id} {
+      allow get: if request.auth != null
+        && (resource.data.fu == request.auth.uid || resource.data.tu == request.auth.uid
+          || tDoc(resource.data.t).fin == true);
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['t', 'r', 'x', 'fu', 'tu', 'w', 'g'])
+        && id == tKey(request.resource.data)
+        && tAuthor(request.resource.data)
+        && request.resource.data.w is string && request.resource.data.w.matches('^[a-ząćęłńóśźż]{5}$')
+        && request.resource.data.g is list && request.resource.data.g.size() == 0
+        && !exists(/databases/$(database)/documents/tgame/$(id))
+        && existsAfter(/databases/$(database)/documents/tgame/$(id));
+      // próby można tylko dopisywać, w terminie, i tylko dopóki hasło nie jest odgadnięte
+      allow update: if request.auth != null
+        && resource.data.tu == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['g'])
+        && request.resource.data.g is list
+        && request.resource.data.g.size() > resource.data.g.size()
+        && request.resource.data.g.size() <= 6
+        && request.resource.data.g[request.resource.data.g.size() - 1].matches('^[a-ząćęłńóśźż]{5}$')
+        && (resource.data.g.size() == 0
+          || request.resource.data.g[0:resource.data.g.size()] == resource.data.g)
+        && !(resource.data.w in resource.data.g)
+        && tWin(resource.data)
+        && tFree(resource.data);
+      allow delete: if tAdmin();
+    }
+
+    // ustawienia gracza w turnieju: off = wypisanie przed losowaniem, wd = wycofanie, ff = poddane rundy
+    function tOldFf() {
+      return resource == null ? [] : resource.data.get('ff', []);
+    }
+    function tSetOwn(id, d) {
+      return request.auth != null && d.u == request.auth.uid && id == d.t + '_' + d.u
+        && d.keys().hasOnly(['t', 'u', 'off', 'wd', 'wt', 'ff', 'upd']);
+    }
+    function tSetPre(d) {
+      return !exists(/databases/$(database)/documents/tour/$(d.t))
+        && d.keys().hasOnly(['t', 'u', 'off', 'upd']) && d.off is bool;
+    }
+    function tSetIn(d) {
+      let T = tDoc(d.t);
+      let f = d.get('ff', []);
+      let n = f.size();
+      let ms = request.time.toMillis();
+      return d.u in T.p && T.fin == false
+        && (resource == null || resource.data.get('wd', false) == false)
+        && ((d.get('wd', false) == true && d.wt == request.time && f == tOldFf())
+          || (d.get('wd', false) == false && n == tOldFf().size() + 1 && f.hasAll(tOldFf())
+            && !(f[n - 1] in tOldFf()) && ms >= T.t0[f[n - 1]] && ms < T.dl[f[n - 1]]));
+    }
+    match /tset/{id} {
+      allow read: if request.auth != null;
+      allow create, update: if tStaff()
+        || (tSetOwn(id, request.resource.data)
+          && (tSetPre(request.resource.data) || tSetIn(request.resource.data)));
+      allow delete: if tAdmin();
+    }
+
+    // punkty turnieju w rankingu (pole t27); dopisywane raz, po finale. Drugi blok adj uzupełnia istniejący.
+    match /adj/{uid} {
+      allow create: if tStaff()
+        && request.resource.data.keys().hasOnly(['t27', 'upd'])
+        && request.resource.data.t27 is int && request.resource.data.t27 >= 0 && request.resource.data.t27 <= 20000;
+      allow update: if tStaff()
+        && request.resource.data.t27 is int && request.resource.data.t27 >= 0 && request.resource.data.t27 <= 20000
+        && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t27', 'upd'])
+          || (tAdmin() && request.resource.data.keys().hasOnly(['all', 'from', 't27', 'upd'])
+            && request.resource.data.all is int && request.resource.data.all >= 0));
+    }
+  }
+}
