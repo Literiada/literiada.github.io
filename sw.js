@@ -1,5 +1,5 @@
-// Literiada – service worker v21.1.5 (2027-01-01): sieć najpierw, pamięć podręczna jako zapas offline
-const CACHE='literiada-v21.1.5';
+// Literiada – service worker v21.1.6 (2027-01-01): sieć najpierw, pamięć podręczna jako zapas offline
+const CACHE='literiada-v21.1.6';
 const CORE=['./','index.html','manifest.webmanifest'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

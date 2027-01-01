@@ -2455,7 +2455,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='21.1.5';
+const VER='21.1.6';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2702,7 +2702,7 @@ function greet(){if(!$('ov').hidden)return;const h=store.get('sd2_hist',{});
 // ---- v21.1 Turniej (Trzech Króli i kolejne). Kolekcje: tour, tgame (wyniki, jawne), tpriv (hasła i próby, widoczne dla pary, po turnieju dla wszystkich), tset (wypisanie, wycofanie, poddanie)
 // tour/T2027 = {n, p:{uid:nick}, ord:[uid], sd:[uid], t0:{R1:ms}, dl:{R1:ms}, xms, mn, r:{R1:['a|b','c|'], QF:[...]}, fin, arch}
 // tgame|tpriv/{t}_{r}_{x}_{fu}_{tu} – hasło od fu dla tu; x=1 to dogrywka (hasło wybiera gra)
-const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF','F'],BON:20,
+const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF','F'],BON:20,PR:[500,250,125],
   N:{R1:'Runda 1',R2:'Runda 2',R3:'Runda 3',QF:'Ćwierćfinał',SF:'Półfinał',F:'Finał'},NM:{QF:'Ćwierćfinały',SF:'Półfinały',F:'Finał'},
   D:{R1:['2027-01-01','2027-01-03'],R2:['2027-01-03','2027-01-05'],R3:['2027-01-05','2027-01-08'],QF:['2027-01-08','2027-01-10'],SF:['2027-01-10','2027-01-12'],F:['2027-01-12','2027-01-14']},
   draw:Date.parse('2026-12-31T20:00:00+01:00'),doc:null,G:{},S:{},ts:0,fts:0,st:'',off:0,snz:{},q:null,ok:false,
@@ -2769,7 +2769,7 @@ const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF
   rankH(){const D=TR.doc;if(!D)return `<p>Turniej Trzech Króli trwa od 1 do 14 stycznia 2027. Ranking pojawi się tutaj po losowaniu, 31.12 o 20:00.</p><div class="actions"><button id="rTour">Zasady i zapisy</button></div>`;
     const L=TR.rank(),i=L.findIndex(t=>t.u===FBUID);
     return `<p class="sub">Dorobek z całego turnieju, razem z pucharem. ${D.fin?'Punkty są już doliczone do Sezonu 2027 i Łącznie.':'Po finale punkty dopiszą się do Sezonu 2027 i Łącznie.'}</p><div class="rlist">${L.map((t,k)=>`<div class="${t.u===FBUID?'me':''}"><span class="pos">${k<3&&(t.w||t.p)?medal(['gold','silver','bronze'][k],22):k+1}</span><span class="nk trk"><b>${TR.nk(t.u)}</b><small>wygrane ${t.w}, porażki ${t.l}${t.d?', remisy '+t.d:''}${t.s?' · '+t.s:''}</small></span><span class="pt">${t.p} pkt</span></div>`).join('')}</div>
-    <p class="sub">Kolejność: etap pucharu, potem wygrane, potem punkty. Graczy w turnieju: ${L.length}${i>=0?' · Twoje miejsce: <b>'+(i+1)+'</b>':''}. O awansie do pucharu decyduje tabela eliminacji.</p><div class="actions"><button id="rTour">Mecze i tabela eliminacji</button></div>`},
+    <p class="sub">Kolejność: etap pucharu, potem wygrane, potem punkty. Graczy w turnieju: ${L.length}${i>=0?' · Twoje miejsce: <b>'+(i+1)+'</b>':''}. O awansie do pucharu decyduje tabela eliminacji.${TR.doc.fin&&(TR.doc.arch||{}).pr?' Premie za miejsca są doliczone w Sezonie 2027 i w Łącznie.':''}</p><div class="actions"><button id="rTour">Mecze i tabela eliminacji</button></div>`},
   total(){const o={};for(const r of TR.rounds())for(const m of TR.ms_(r)){if(m.st!=='done')continue;if(m.a)o[m.a]=(o[m.a]||0)+m.pa;if(m.b)o[m.b]=(o[m.b]||0)+m.pb}return o},
   cut(){const n=Object.keys(TR.doc.p).length;return n>=8?8:n>=4?4:2},
   // ---- etapy
@@ -2791,10 +2791,14 @@ const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF
       if((+v.dl[p.to]||0)<now+min)o['dl.'+p.to]=now+min;// spóźnione utworzenie etapu: gracze zawsze mają co najmniej dobę
       if((+v.t0[p.to]||0)>now)o['t0.'+p.to]=now;
       t.update(ref,o);return p.to})},
+  // premie za miejsca: dopisywane tylko do wypłaty po finale, nie zmieniają kolejności w turnieju; finał bez zwycięzcy = obaj jak półfinaliści
+  prize(ch,sec,th,f){const o={};if(ch){o[ch]=TR.PR[0];if(sec)o[sec]=TR.PR[1]}else if(f)[f.a,f.b].forEach(u=>{if(u)o[u]=TR.PR[2]});(th||[]).forEach(u=>{if(u&&!o[u])o[u]=TR.PR[2]});return o},
+  prT(){return `1. miejsce +${TR.PR[0]} pkt, 2. miejsce +${TR.PR[1]} pkt, obaj przegrani półfinaliści po +${TR.PR[2]} pkt`},
   async finish_(){const tot=TR.total(),row=m=>({a:m.a||'',b:m.b||'',w:m.w||'',k:m.k,pa:m.pa,pb:m.pb,ta:m.da?m.ga.tries:0,ra:m.da?m.ga.res:'',tb:m.db?m.gb.tries:0,rb:m.db?m.gb.res:'',...(m.x?{xa:m.xda?m.xa.tries:0,xra:m.xda?m.xa.res:'',xb:m.xdb?m.xb.tries:0,xrb:m.xdb?m.xb.res:''}:{})});
     const M={};TR.rounds().forEach(r=>M[r]=TR.ms_(r).map(row));const f=(M.F||[])[0],ch=f?f.w:'',sec=f&&ch?(f.a===ch?f.b:f.a):'';
     const th=(M.SF||[]).filter(m=>m.w).map(m=>m.a===m.w?m.b:m.a).filter(Boolean);
     const arch={tab:TR.table().map(t=>({u:t.u,w:t.w,l:t.l,d:t.d,p:t.p})),m:M,ch,sec,th,ts:Date.now()};
+    const pr=TR.prize(ch,sec,th,f);Object.keys(pr).forEach(u=>tot[u]=(tot[u]||0)+pr[u]);arch.pr=pr;// v21.1.6: premie za miejsca
     // najpierw punkty (wartości stałe, powtórka niczego nie dubluje), na końcu zamknięcie turnieju
     const {F,db}=await fb(),us=Object.keys(tot).filter(u=>tot[u]>0);
     for(let i=0;i<us.length;i+=8){const b=F.writeBatch(db);us.slice(i,i+8).forEach(u=>b.set(F.doc(db,'adj',u),{t27:Math.min(20000,Math.round(tot[u])),upd:Date.now()},{merge:true}));await b.commit()}
@@ -2914,7 +2918,7 @@ const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF
     ${vs?`<p class="trvs"><b>${TR.nk(me)}</b><span>kontra</span><b>${TR.nk(m.b)}</b></p>${why?`<p class="sub">${why}</p>`:''}${TR.kT[m.k]?`<p class="sub">${m.k==='ff'?(win?'Walkower: rywal zrezygnował.':'Walkower: rezygnacja z meczu.'):m.k==='wo'?(win?'Walkower: rywal nie zagrał w terminie.':'Walkower: brak hasła albo gry w terminie.'):'Rozstrzygnięcie: '+TR.kT[m.k]+'.'}</p>`:''}
     <div class="dlog"><div><span>Twoje próby</span><b>${m.da?TR.sc(m.ga.res,m.ga.tries):'bez gry'}</b></div><div><span>Próby rywala</span><b>${m.db?TR.sc(m.gb.res,m.gb.tries):'bez gry'}</b></div>
     ${m.x?`<div><span>Dogrywka: Ty / rywal</span><b>${m.xda?TR.sc(m.xa.res,m.xa.tries):'bez gry'} / ${m.xdb?TR.sc(m.xb.res,m.xb.tries):'bez gry'}</b></div>`:''}
-    <div><span>Punkty z meczu</span><b>${m.pa} pkt${(m.k==='wo'||m.k==='ff')&&win&&m.sa?' (w tym +'+TR.BON+' za walkower)':''}</b></div>`:'<p>W tej rundzie nie masz rywala. Dostajesz wygraną bez gry.</p><div class="dlog">'}
+    <div><span>Punkty z meczu</span><b>${m.pa} pkt${(m.k==='wo'||m.k==='ff')&&win&&m.sa?' (w tym +'+TR.BON+' za walkower)':''}</b></div>${r==='F'||r==='SF'&&!win?`<div><span>Premia za miejsce, po finale</span><b>+${r==='F'&&m.w?TR.PR[win?0:1]:TR.PR[2]} pkt</b></div>`:''}`:'<p>W tej rundzie nie masz rywala. Dostajesz wygraną bez gry.</p><div class="dlog">'}
     <div><span>Bilans: wygrane – porażki${d?' – remisy':''}</span><b>${w} – ${l}${d?' – '+d:''}</b></div>${pos}</div>
     ${vs?'<div id="tsB"></div>':''}<div class="actions">${brag?'<button class="main" id="aXtr"><span style="font-weight:800">𝕏</span> Pochwal się na X</button>':''}<button id="tsT">Tabela</button></div>`);
     $('tsX').onclick=()=>{if(duel&&duel.tg)setMode('day');TR.back()};$('tsT').onclick=()=>{if(duel&&duel.tg)setMode('day');showTour()};
@@ -2927,8 +2931,8 @@ const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF
     return `<div class="trm"${x?` data-tb="${x}" role="button" tabindex="0" aria-expanded="false"`:''}>${s(m.a)}<b>${mid}${m.k==='x'||m.k==='xs'?`<small>dogrywka ${m.xra==='won'?m.xa:m.xra?'X':'–'} : ${m.xrb==='won'?m.xb:m.xrb?'X':'–'}</small>`:m.k==='draw'?'<small>remis</small>':''}</b>${s(m.b)}${x?`<div class="trbx" hidden></div>`:''}</div>`},
   flat(m){return {a:m.a,b:m.b,w:m.w,k:m.k,st:m.st,x:m.x,ta:m.da?m.ga.tries:0,ra:m.da?m.ga.res:'',tb:m.db?m.gb.tries:0,rb:m.db?m.gb.res:'',xa:m.xda?m.xa.tries:0,xra:m.xda?m.xa.res:'',xb:m.xdb?m.xb.tries:0,xrb:m.xdb?m.xb.res:''}},
   bra(M,P,pre){return TR.C.filter(r=>M[r]).map(r=>`<p class="trh"><b>${TR.NM[r]}</b></p>${M[r].map((m,i)=>TR.row(m,P,pre&&m.a&&m.b?pre+'|'+r+'|'+i:'')).join('')}`).join('')},
-  arch(d,id){const A=d.arch,P=d.p||{},nn=u=>esc(P[u]||'?');if(!A)return '';
-    return `<div class="tra"><div class="trc"><span class="trg">${ic('crown',34)}</span><b>${A.ch?nn(A.ch):'Bez zwycięzcy'}</b><small>${esc(d.n||TR.name)}</small></div>
+  arch(d,id){const A=d.arch,P=d.p||{},nn=u=>esc(P[u]||'?')+((A.pr||{})[u]?` <small>+${+A.pr[u]} pkt</small>`:'');if(!A)return '';
+    return `<div class="tra"><div class="trc"><span class="trg">${ic('crown',34)}</span><b>${A.ch?esc(P[A.ch]||'?'):'Bez zwycięzcy'}</b><small>${esc(d.n||TR.name)}</small></div>
     <div class="dlog">${A.ch?`<div><span>1. miejsce</span><b>${nn(A.ch)}</b></div>`:''}${A.sec?`<div><span>2. miejsce</span><b>${nn(A.sec)}</b></div>`:''}${(A.th||[]).length?`<div><span>3. miejsce</span><b>${A.th.map(nn).join(', ')}</b></div>`:''}</div>
     <p class="sub">Dotknij meczu, żeby zobaczyć hasła i tablice obu graczy.</p>${TR.bra(A.m,P,id)}
     <details open><summary>Tabela eliminacji</summary>${TR.tabH(A.tab,P,(d.sd||[]).length||8)}</details>
@@ -2940,6 +2944,7 @@ const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF
     <p><b>Puchar:</b> najlepsza ósemka. Ćwierćfinały 8–9.01, półfinały 10–11.01, finał 12–13.01. Przy mniej niż 8 graczach od razu półfinały najlepszej czwórki.</p>
     <p><b>Remis w pucharze:</b> dogrywka tym samym hasłem dla obu, do 12:00 następnego dnia. Punkty z dogrywki się nie liczą.</p>
     <p><b>Walkower.</b> Kto nie wyśle hasła albo nie zagra w terminie, przegrywa. Zwycięzca dostaje +${TR.BON} pkt, jeśli wysłał hasło, zanim mecz się rozstrzygnął. Hasło trzeba wysłać najpóźniej 12 godzin przed końcem rundy: późniejsze, na które rywal nie zdąży zagrać, liczy się jak niewysłane. Gdy w pucharze nie zagra nikt, awansuje wyżej rozstawiony, a finał zostaje bez zwycięzcy.</p>
+    <p><b>Premie za miejsca:</b> ${TR.prT()}. Gra dopisuje je po finale.</p>
     <p><b>Punkty</b> z turnieju po finale trafiają do Sezonu 2027 i do rankingu Łącznie.</p>
     <p><b>Ważne:</b> graj cały turniej w tej samej przeglądarce, na tym samym urządzeniu. Turniej rozpoznaje gracza po urządzeniu.</p></details>`}};
 async function trOwn(o){const {F,db,uid}=await fb();await F.setDoc(F.doc(db,'tset',TR.id+'_'+uid),{t:TR.id,u:uid,...o,upd:Date.now()},{merge:true})}
@@ -2954,7 +2959,7 @@ async function showTour(){open(`<div class="step">Turnieje</div><h2><span class=
     if(TR.inT()){const c2=c?`<b>${TR.N[c.r]}${c.x?' · dogrywka':''}: rywal ${TR.nk(c.op)}</b><span class="sub">${c.wait?'Twoje ruchy zrobione, czekamy na rywala.':'Twój ruch.'} Czas do ${TR.till(c.end)} (zostało ${TR.left(c.end-TR.now())}).</span><div class="actions">${c.wait?'':'<button class="main" id="trGo">Graj</button>'}${c.x||c.m.da&&c.m.sa?'':'<button id="trFf">Poddaję mecz</button>'}</div>`
         :`<b>${wd(me)?'Wycofanie z turnieju':'Teraz nie masz meczu do rozegrania'}</b>`;
       const sch=TR.R.map(r=>{const m=TR.mine(r);return m?`<div><span>${TR.N[r]} · do ${TR.till(TR.dl(r))}</span><b>${m.b?TR.nk(m.b):'wolny los'}${m.st==='done'?' · '+(m.w===me?'wygrana':m.k==='draw'?'remis':'porażka'):''}</b></div>`:''}).join('');
-      h+=`<div class="trbox">${c2}</div><details><summary>Twoi rywale w eliminacjach</summary><div class="dlog">${sch}</div></details>`}
+      h+=`<div class="trbox">${c2}</div><p class="sub"><b>Premie:</b> ${TR.prT()}.</p><details><summary>Twoi rywale w eliminacjach</summary><div class="dlog">${sch}</div></details>`}
     if(Object.keys(M).length)h+=TR.bra(M,P);
     const tb=TR.table();h+=`<p class="trh"><b>Tabela eliminacji</b></p>${TR.tabH(tb,P,(D.sd||[]).length||TR.cut(),wd)}<p class="sub">Linia oddziela miejsca z awansem do pucharu.</p>`;
     h+=TR.R.map(r=>`<details><summary>${TR.N[r]}: mecze</summary>${TR.ms_(r).map(TR.flat).map(m=>TR.now()<TR.t0(r)&&m.st!=='done'?TR.row({...m,st:'pend'},P).replace('w toku','–'):TR.row(m,P)).join('')}</details>`).join('');
