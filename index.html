@@ -604,6 +604,7 @@ body.startp .board{opacity:.25}
 .pd{display:flex;align-items:center;gap:9px;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:.95rem}
 .pd.p0{background:#d19a12;color:#1a1205}.pd.p1{background:#b8bec4;color:#1b1f22}.pd.p2{background:#b06a32;color:#fff}.pd.me{outline:3px solid #7ee29a}
 .pd .nk{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere}.pd>b{font-size:1.2rem}
+.pod26{margin:8px 0}.pod26 .pd>b{white-space:nowrap}
 .pd .av{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.75);color:#f0c040;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none}
 .pill{display:inline-block;margin-left:6px;font-size:.7rem;padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;font-weight:700;white-space:nowrap}
 .rpts{background:#13281a;border:1.5px solid #3d9b58;border-radius:14px;padding:12px;color:#fff}.rph{margin-bottom:8px}.rph small{opacity:.8}
@@ -1208,7 +1209,7 @@ function updBadge(){const n=archPending(),b=$('arBadge');if(!b)return;b.hidden=!
     w.hidden=!L.length;w.innerHTML=L.length?'<div class="shdr">Czeka na Ciebie</div>'+L.map(x=>`<button class="sitem" data-wt="${x[1]}">${ic(x[2],20)}${x[3]}<span class="badge">${x[0]}</span></button>`).join(''):'';
     w.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{const t=$(b.dataset.wt);if(t)t.click()})}
   const d=$('mDot');if(d)d.hidden=!(n||c||hc||rc||tn)||document.body.classList.contains('side-on')}
-function close(){$('ov').hidden=true;SFX.hush();try{const f=$('nyFx');if(f&&(f.parentNode===$('ov')||!NY.bg))f.remove()}catch(e){}updBadge();setTimeout(menuHint,400);if(typeof NY!=='undefined'&&NY.pend)setTimeout(()=>{if(NY.pend&&!NY.busy())NY.go()},300)}
+function close(){$('ov').hidden=true;SFX.hush();try{const f=$('nyFx');if(f&&(f.parentNode===$('ov')||!NY.bg))f.remove()}catch(e){}updBadge();setTimeout(menuHint,400);if(typeof NY!=='undefined'&&NY.pend)setTimeout(()=>{if(NY.pend&&POD.free())NY.go()},300);else if(typeof POD!=='undefined'&&POD.pend)setTimeout(()=>{if(POD.pend&&POD.free())POD.go()},300)}
 function open(html){try{const f=$('nyFx');if(f&&f.parentNode===$('ov')&&!/Szczęśliwego 2027/.test(html))f.remove()}catch(e){}document.querySelectorAll('.hint').forEach(h=>h.remove());$('card').innerHTML=html;$('ov').hidden=false;const c=$('aClose');if(c)c.onclick=close}
 
 
@@ -1952,16 +1953,39 @@ const SZ={cut:Date.parse('2026-12-31T23:59:00+01:00'),
     return{a:Math.round(y6),b:Math.max(0,Math.round(tot-y6))}},
   async push(F,db,uid,nick){const v=SZ.vals(),last=store.get('sd2_sz_last','');const sig=nick+'|'+v.a+'|'+v.b;if(sig===last)return;
     try{await F.setDoc(F.doc(db,'sezon',uid),{n:String(nick).slice(0,20),a:Math.min(500000,v.a),b:Math.min(500000,v.b),t:F.serverTimestamp()});store.set('sd2_sz_last',sig)}catch(e){console.warn('sezon',e)}},
-  async load(F,db){if(SZ.c&&Date.now()-SZ.ts<180000)return SZ.c;const m={};
-    try{const q=await F.getDocs(F.query(F.collection(db,'sezon'),F.limit(500)));q.docs.forEach(d=>m[d.id]=d.data())}catch(e){}
-    let bb={};if(SZ.closed()){try{const q=await F.getDocs(F.collection(db,'swieta'));q.docs.forEach(d=>bb[d.id]=+d.data().b||0)}catch(e){}}
-    SZ.c={m,bb};SZ.ts=Date.now();return SZ.c},
+  async load(F,db){if(SZ.c&&Date.now()-SZ.ts<180000)return SZ.c;const m={};let er=0;
+    try{const q=await F.getDocs(F.query(F.collection(db,'sezon'),F.limit(500)));q.docs.forEach(d=>m[d.id]=d.data())}catch(e){er=1}
+    let bb={};if(SZ.closed()){try{const q=await F.getDocs(F.collection(db,'swieta'));q.docs.forEach(d=>bb[d.id]=+d.data().b||0)}catch(e){er=1}}
+    SZ.c={m,bb,er};SZ.ts=er?0:Date.now();return SZ.c},
   val(r,tab){const c=SZ.c||{m:{},bb:{}},z=c.m[r.id];
     if(tab==='s7')return (z?(+z.b||0):0)+t27(r.id);
     const base=z?(+z.a||0):(+r.all||0)+(RK.adj&&+RK.adj[r.id]||0);return base+(SZ.closed()?15*(+c.bb[r.id]||0):0)},
   mine(tab){const v=SZ.vals();return tab==='s7'?v.b+t27(FBUID):v.a+(SZ.closed()?15*Math.min(32,XM.list().length):0)}};
+// v21.1.3: bombki (15 pkt) po zamknięciu sezonu liczą się też w „Łącznie”
+const bkPts=id=>SZ.closed()&&SZ.c?15*(+SZ.c.bb[id]||0):0;
+// v21.1.5: podium zamkniętego Sezonu 2026. Jedna lista dla tabeli, karty i wpisu na X; przy równych punktach kolejność jak w tabeli (wg identyfikatora)
+const s6List=rows=>rows.map(r=>({id:r.id,nick:r.nick||'?',v:SZ.val(r,'s6'),sv:r.sv,hl:r.hl})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v||(a.id<b.id?-1:a.id>b.id?1:0));
+const POD={pend:0,L:null,
+  due(){return SZ.closed()&&todayKey()<='2027-01-31'&&!store.get('sd2_pod26',0)},
+  free(){return $('ov').hidden&&!NY.busy()&&!busy&&$('rpop').hidden&&!(duel&&!done)},
+  async load(){const {F,db}=await fb();const q=await F.getDocs(F.query(F.collection(db,'players'),F.limit(500)));const rows=dedupPrev(q.docs.map(d=>Object.assign({id:d.id},d.data())));
+    if(!RK.adj){const a=await F.getDocs(F.query(F.collection(db,'adj'),F.limit(500)));adjMap(a)}
+    await SZ.load(F,db);if(!SZ.c||SZ.c.er)throw new Error('sezon');const L=s6List(rows);if(!L.length)throw new Error('pusto');return POD.L=L},
+  html(L){return `<div class="pod26">${L.slice(0,3).map((r,i)=>`<div class="pd p${i} ${r.id===FBUID?'me':''}">${medal(['gold','silver','bronze'][i],24)}<span class="nk">${esc(r.nick)}${admB(r.id)}</span><b>${r.v} pkt</b></div>`).join('')}</div>`},
+  mine(L){const i=L.findIndex(r=>r.id===FBUID);if(i>=0)return `<p>${i<3?'Jesteś na podium! ':''}Twoje miejsce: <b>${i+1}.</b> z ${L.length}, wynik: <b>${L[i].v} pkt</b>.</p>`;
+    const v=SZ.mine('s6');return v>0?`<p>Twój wynik: <b>${v} pkt</b>. Miejsce mają gracze z rankingu.</p>`:''},
+  xText(L){const i=L.findIndex(r=>r.id===FBUID),me=!ADM.staff&&i>=0;const top=L.slice(0,3).map((r,k)=>`${['🥇','🥈','🥉'][k]} ${r.nick} ${r.v} pkt`).join('\n');
+    return `${me&&i<3?'Jestem na podium Sezonu 2026 w Literiadzie!':'Podium Sezonu 2026 w Literiadzie'} 🏆\n${top}${me&&i>2?`\nMoje miejsce: ${i+1}. z ${L.length}`:''}\n👉 literiada.github.io @Literiada`},
+  bind(){document.querySelectorAll('#card [data-xp]').forEach(b=>b.onclick=()=>xGo(POD.xText(POD.L)))},
+  xBtn:()=>`<button class="xbar" data-xp="1"><span style="font-weight:800">𝕏</span> Na X</button>`,
+  // wypełnia miejsce w otwartej karcie; kartę uznaje za obejrzaną dopiero, gdy podium naprawdę się pokazało
+  async fill(){try{await admLoad();const L=await POD.load(),el=$('podBox');if(!el)return;el.innerHTML=POD.html(L)+POD.mine(L)+POD.xBtn();POD.bind();store.set('sd2_pod26',1)}
+    catch(e){console.warn('podium',e);const el=$('podBox');if(el)el.innerHTML='<p class="sub">Nie udało się wczytać podium. Sprawdzisz je w menu: Ranking graczy, zakładka Sezon 2026.</p>'}},
+  start(){open(`<div class="step">Galeria mistrzów</div><h2>${ic('trophy',24)} Podium Sezonu 2026</h2><p class="sub">Sezon zamknięty 31 grudnia. Wyniki razem z punktami za bombki.</p><div id="podBox"><p class="sub">Wczytuję podium…</p></div><div class="actions"><button class="main" id="aClose">Gramy dalej!</button><button id="podRk">Cała tabela</button></div>`);
+    $('podRk').onclick=()=>showRanking('s6');$('aClose').onclick=()=>{close();if(done3(day)&&lvl!==3&&mode==='day'&&!duel){showStats();TR.sum=Date.now()}};return POD.fill()},
+  go(){POD.pend=0;if(POD.due())POD.start()}};
 function rkField(tab){return tab==='d'?['dd',todayKey()]:tab==='w'?['ww',rkWk()]:tab==='m'?['mm',rkMk()]:['all']}
-function rankVal(r,tab){if(tab==='s6'||tab==='s7')return SZ.val(r,tab);if(tab==='a')return (+r.all||0)+(RK.adj&&+RK.adj[r.id]||0)+t27(r.id);const [m,k]=rkField(tab),nv=+((r[m]||{})[k])||0;
+function rankVal(r,tab){if(tab==='s6'||tab==='s7')return SZ.val(r,tab);if(tab==='a')return (+r.all||0)+(RK.adj&&+RK.adj[r.id]||0)+t27(r.id)+bkPts(r.id);const [m,k]=rkField(tab),nv=+((r[m]||{})[k])||0;
   const [a,b]=rankRange(tab);let lv=0;const d=r.days||{};for(const x in d){const t=keyToUTC(x);if(t>=a&&t<=b)lv+=+d[x]||0}return Math.max(nv,lv)}
 function myVal(tab){if(tab==='s6'||tab==='s7')return SZ.mine(tab);const h=store.get('sd2_hist',{});if(tab==='a')return Math.round(sumRange(h,0,9e15));const [a,b]=rankRange(tab);return Math.round(sumRange(h,a,b))}
 function rankHTML(){const tab=RK.tab,nick=store.get('sd2_nick','');
@@ -1989,19 +2013,20 @@ function rankHTML(){const tab=RK.tab,nick=store.get('sd2_nick','');
     body=(FBUID?`<p><b>Wyniki Twoich zagadek</b></p><div class="dlog">${mine.length?mine.map(line).join(''):'<p class="sub">Nikt jeszcze nie odesłał wyniku Twojej zagadki. Wyślij nową w menu: Pojedynek.</p>'}</div>`:'')
       +`<p><b>Ostatnie pojedynki</b></p><div class="dlog">${(RK.duels||[]).length?RK.duels.map(line).join(''):'<p class="sub">Brak pojedynków. Bądź pierwszy!</p>'}</div>`;
   } else {
-    const list=RK.rows.map(r=>({id:r.id,nick:r.nick||'?',v:rankVal(r,tab),sv:r.sv,hl:r.hl})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v);
+    const list=tab==='s6'?s6List(RK.rows):RK.rows.map(r=>({id:r.id,nick:r.nick||'?',v:rankVal(r,tab),sv:r.sv,hl:r.hl})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v);
+    const podT=tab==='s6'&&SZ.closed()&&list.length&&!(SZ.c&&SZ.c.er);if(podT)POD.L=list.slice();
     const meAll=list.findIndex(r=>r.id===FBUID);if(meAll>=50)RK.mePos=meAll+1;list.length=Math.min(list.length,50);
     const me=list.findIndex(r=>r.id===FBUID),myPos=me>=0?me+1:RK.mePos;
-    const row=(r,i)=>`<div class="${r.id===FBUID?'me':''}"><span class="pos">${i<3?medal(['gold','silver','bronze'][i],22):i+1}</span><span class="nk">${esc(r.nick)}${admB(r.id)}</span><span class="pt">${r.v} pkt</span><span class="acts">${hlBtn(r)}${chBtn(r)}${admDelBtn(r)}${rpBtn(r)}</span></div>`;
+    const row=(r,i)=>`<div class="${r.id===FBUID?'me':''}"><span class="pos">${i<3?medal(['gold','silver','bronze'][i],22):i+1}</span><span class="nk">${esc(r.nick)}${admB(r.id)}</span><span class="pt">${r.v} pkt</span><span class="acts">${tab==='s6'&&SZ.closed()?'':hlBtn(r)}${chBtn(r)}${admDelBtn(r)}${rpBtn(r)}</span></div>`;
     const meRow=me<0&&RK.mePos&&nick?'<span class="gap">…</span>'+row({id:FBUID,nick,v:myVal(tab)},RK.mePos-1):'';
     body=list.length?`<div class="rlist">${list.map(row).join('')}${meRow}</div>`:'<p class="sub">Nikt jeszcze nie zdobył punktów w tym okresie. Twoja szansa!</p>';
-    body+=xBar('m_'+tab);
+    if(podT)body=`<p><b>${ic('trophy',16)} Galeria mistrzów: podium Sezonu 2026</b></p>${POD.html(list)}${POD.xBtn()}`+body;else body+=xBar('m_'+tab);
     body+=`<p class="sub">${RK.cnt!=null?'Graczy w rankingu: '+RK.cnt:''}${list.length>=50?' · pokazujemy pierwszą 50':''}${myPos?' · Twoje miejsce: <b>'+myPos+'</b>':''}</p>`;
   }
   const join=nick?`<p class="sub">Grasz jako <b>${esc(nick)}</b>. <button class="linkbtn" id="rNick" style="padding:0">Zmień nick</button> · <button class="linkbtn" id="rOut" style="padding:0">Usuń mnie z rankingu</button></p>`
     :`<div class="rjoin"><b>Dołącz do rankingu</b><span style="font-size:.85rem">Wpisz pseudonim, który zobaczą inni gracze. Bez maila i hasła, zapisujemy tylko pseudonim i punkty.</span><input id="rIn" maxlength="20" placeholder="np. Radek z Pręgowa" autocomplete="off"><button id="rJoin">Dołącz</button><span class="dbad" id="rErr" hidden></span></div>`;
   return `<div class="step">Ranking</div><h2>${ic('trophy',24)} Ranking graczy</h2><button class="linkbtn" id="rHome" style="padding:0 0 6px">${ic('back',14)} Ranking dnia</button>${join}<div class="${isK?'rk-'+tab:''}"><div class="rtabs">${tabs}</div>${body}</div>${nick&&tab!=='p'&&tab!=='t'&&!isK?'<p class="sub">Przycisk „Wyzwij” wysyła graczowi Twoje hasło do odgadnięcia. Jedno wyzwanie dziennie do tej samej osoby.</p><p class="sub">'+HI+' to licznik pomocy udzielonych innym graczom. Świecąca ikona oznacza, że ten gracz odgadł dziś Twój bieżący poziom: dotknij jej, żeby poprosić go o jedną literę.</p>':''}<div class="actions"><button id="aClose">Zamknij</button></div><p class="sub">Link do rankingu: literiada.github.io/#ranking</p>`}
-function rankBind(){document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RK.tab=b.dataset.rt;rankLoad()});
+function rankBind(){POD.bind();document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RK.tab=b.dataset.rt;rankLoad()});
   document.querySelectorAll('[data-xb]').forEach(b=>b.onclick=()=>xGo(xFor(b.dataset.xb)));
   if($('rTour'))$('rTour').onclick=()=>showTour();
   if($('rAll'))$('rAll').onclick=()=>{RK.tab=SZ.closed()?'s7':'d';rankLoad()};
@@ -2041,7 +2066,7 @@ async function rankLoad(force){const tab=RK.tab,c=RK.cache[tab];await admLoad();
       if(big){try{const ps=await F.getDocs(F.query(col,F.orderBy(fp,'desc'),F.limit(50)));rows=ps.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){console.warn('ranking',e);big=false}}
       if(!big){const ps=await F.getDocs(F.query(col,F.limit(500)));rows=ps.docs.map(d=>Object.assign({id:d.id},d.data()))}
       rows=dedupPrev(rows);
-      if(tab==='s6'||tab==='s7')await SZ.load(F,db);
+      if(tab==='a'||tab==='s6'||tab==='s7')await SZ.load(F,db);
       if((tab==='a'||tab==='s6'||tab==='s7')&&(!RK.adj||Date.now()-RK.adjTs>300000)){try{const q=await F.getDocs(F.query(F.collection(db,'adj'),F.limit(500)));adjMap(q)}catch(e){RK.adj=RK.adj||{}}}
       const mv=myVal(tab);
       if(big&&store.get('sd2_nick','')&&!RX()&&mv>0&&!rows.some(r=>r.id===uid)){try{const q=await F.getCountFromServer(F.query(col,F.where(fp,'>',mv)));mePos=q.data().count+1}catch(e){console.warn('ranking',e)}}}
@@ -2064,7 +2089,7 @@ function klList(k,kp,lim,rows){const p=KL_PFX[k],key=kp==='d'?todayKey():kp==='w
   return (rows||RK.rows||[]).map(r=>({id:r.id,nick:r.nick||'?',v:v(r),n:+r[p+'a']||0,rn:+r.rn||0,rc:+r.rc||0})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v).slice(0,lim)}
 const KL_COL={fs:'kc-fs',pk:'kc-pk',sn:'kc-sn',sp:'kc-sp'};
 const rdKey=()=>KL_ALL[((Math.round(keyToUTC(todayKey())/DAY)%4)+4)%4];// ranking dnia – ta sama klasyfikacja u wszystkich
-const perName=kp=>({d:'dziś',w:'w tym tygodniu',m:'w tym miesiącu',a:'łącznie'})[kp];
+const perName=kp=>({d:'dziś',w:'w tym tygodniu',m:'w tym miesiącu',a:'łącznie',s6:'Sezon 2026',s7:'Sezon 2027'})[kp];
 // tekst wpisu na X: gracz z podium pisze w 1. osobie, spoza podium „a ja N.”, zespół gry – neutralnie
 function xRankText(nom,loc,list,unit,myPos,myV){const staff=ADM.staff,me=store.get('sd2_nick','');
   const top=list.slice(0,3).map((r,i)=>`${['🥇','🥈','🥉'][i]} ${r.nick} ${r.v}${unit}`).join('\n');
@@ -2242,13 +2267,13 @@ async function admLoad(force){if(ADM.loaded&&!force)return;try{const {F,db,uid}=
   const c=store.get('sd2_adm2',null);let m;
   if(!force&&c&&c.m&&Date.now()-c.ts<3600e3)m=c.m;else{const q=await F.getDocs(F.collection(db,'admins'));m={};q.docs.forEach(d=>{const r=(d.data()||{}).role;m[d.id]=r==='admin2'||r==='vice'?r:'admin'});store.set('sd2_adm2',{ts:Date.now(),m})}
   ADM.m=m;ADM.set=new Set(Object.keys(m).filter(k=>m[k]==='admin'));ADM.me=m[uid]==='admin'||m[uid]==='admin2';ADM.vice=m[uid]==='vice';ADM.staff=ADM.me||ADM.vice;ADM.loaded=true;admMenu()}catch(e){console.warn('admin',e)}}
-const admB=id=>!id||!ADM.m?'':ADM.m[id]==='admin'?'<span class="adm-b" title="Twórca gry">TWÓRCA</span>':ADM.m[id]==='vice'?'<span class="adm-b vice" title="Opiekun gry">OPIEKUN</span>':'';
+const admB=id=>!id||!ADM.m?'':ADM.m[id]==='admin'||ADM.m[id]==='admin2'?'<span class="adm-b" title="Autor gry">AUTOR</span>':ADM.m[id]==='vice'?'<span class="adm-b vice" title="Opiekun gry">OPIEKUN</span>':'';
 const admDelBtn=r=>ADM.me&&r.id!==FBUID?`<button class="admx" data-ad="${esc(r.id)}" title="Opcje gracza: uprawnienia, łączenie, usuwanie" aria-label="Opcje gracza">${ic('cog',15)}</button>`:'';
 const rpBtn=r=>ADM.vice&&!ADM.me&&r.id!==FBUID?`<button class="rpx" data-rp="${esc(r.id)}" title="Zgłoś gracza" aria-label="Zgłoś gracza">${ic('flag',14)}</button>`:'';
 function admMenu(){const b=$('sAdm');if(!b)return;b.hidden=!ADM.staff;if($('sTeamH'))$('sTeamH').hidden=!ADM.staff;b.innerHTML=ic('chart',20)+(ADM.me?'Panel twórcy gry':'Panel opiekuna gry');b.onclick=sideGo(showAdminStats);
   const r=$('sRep');if(r){r.hidden=!ADM.staff;r.innerHTML=ic('inbox',20)+'Zgłoszenia graczy<span class="badge" id="repBadge" hidden></span>';r.onclick=sideGo(()=>showReports())}
   if(ADM.staff&&!RP.loaded)repLoad()}
-const ROLE_N={admin:'twórca gry',admin2:'admin (bez znaczka)',vice:'Opiekun gry (wiceadmin)'};
+const ROLE_N={admin:'twórca gry',admin2:'twórca gry (drugie urządzenie)',vice:'Opiekun gry (wiceadmin)'};
 const myNick=()=>String(store.get('sd2_nick','')||'admin').slice(0,20);
 function conf(h,t,yes,fn,back){open(`<h2>${h}</h2><p>${t}</p><div class="actions"><button class="main" id="cfY">${yes}</button><button id="cfN">Anuluj</button></div>`);$('cfY').onclick=()=>{$('cfY').disabled=true;fn()};$('cfN').onclick=back||close}
 function admAsk(r,back){const rl=(ADM.m||{})[r.id],bk=back||(()=>showRanking());
@@ -2262,7 +2287,7 @@ function admAsk(r,back){const rl=(ADM.m||{})[r.id],bk=back||(()=>showRanking());
   $('adNo').onclick=bk;$('adDel').onclick=()=>admDel(r,false);$('adBan').onclick=()=>admDel(r,true);$('adMrg').onclick=()=>admMergePick(r);
   if($('adRole0'))$('adRole0').onclick=()=>conf('Odebrać uprawnienia?',`Gracz <b>${esc(r.nick)}</b> straci rolę: ${ROLE_N[rl]}.`,'Odbierz',()=>admRole(r,null),()=>admAsk(r,back));
   if($('adRoleV'))$('adRoleV').onclick=()=>conf('Nadać rolę wiceadmina?',`<b>${esc(r.nick)}</b> zostanie Opiekunem gry: znaczek OPIEKUN w rankingu, statystyki, zgłoszenia graczy i odpowiadanie na nie, przycisk zgłaszania graczy. Bez usuwania i blokowania.<br><br>Rola działa na urządzeniu i w przeglądarce, z których ten gracz gra.`,'Nadaj rolę',()=>admRole(r,'vice'),()=>admAsk(r,back));
-  if($('adRoleA'))$('adRoleA').onclick=()=>conf('Nadać uprawnienia admina?',`<b>${esc(r.nick)}</b> będzie mógł usuwać, łączyć i blokować graczy, nadawać role i robić kopię bazy. Nie dostanie znaczka TWÓRCA. Nadawaj tylko sobie, na drugim urządzeniu.`,'Nadaj uprawnienia',()=>admRole(r,'admin2'),()=>admAsk(r,back))}
+  if($('adRoleA'))$('adRoleA').onclick=()=>conf('Nadać uprawnienia admina?',`<b>${esc(r.nick)}</b> będzie mógł usuwać, łączyć i blokować graczy, nadawać role i robić kopię bazy. Dostanie też znaczek AUTOR. Nadawaj tylko sobie, na drugim urządzeniu.`,'Nadaj uprawnienia',()=>admRole(r,'admin2'),()=>admAsk(r,back))}
 async function admRole(r,role){try{const {F,db,uid}=await fb();
     if(role)await F.setDoc(F.doc(db,'admins',r.id),{role,nick:String(r.nick||'').slice(0,20),by:uid,ts:Date.now()});else await F.deleteDoc(F.doc(db,'admins',r.id));
     await admLoad(true);RK.cache={};toast(role?'Nadano: '+ROLE_N[role]+' · '+r.nick:'Odebrano uprawnienia: '+r.nick,3000)}
@@ -2430,7 +2455,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='21.1.2';
+const VER='21.1.5';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2582,8 +2607,9 @@ async function rkPlaces(){if(RK.pl&&Date.now()-RK.pl.ts<90000)return RK.pl.r;
   const {F,db,uid}=await fb();if(RK.cnt!=null&&RK.cnt>250)return null;
   const q=await F.getDocs(F.collection(db,'players'));let rows=dedupPrev(q.docs.map(d=>Object.assign({id:d.id},d.data())));
   try{const a=await F.getDocs(F.collection(db,'adj'));adjMap(a)}catch(e){}
+  await SZ.load(F,db);
   const prev=store.get('sd2_prev','');rows=rows.filter(r=>r.id!==uid&&r.id!==prev);
-  const r={};for(const [t] of RKT_TABS){const me=myVal(t)+(t==='a'&&RK.adj?(+RK.adj[uid]||0)+t27(uid):0),vs=rows.map(x=>rankVal(x,t)).filter(v=>v>0);
+  const r={};for(const [t] of RKT_TABS){const me=myVal(t)+(t==='a'&&RK.adj?(+RK.adj[uid]||0)+t27(uid):0)+(t==='a'?bkPts(uid):0),vs=rows.map(x=>rankVal(x,t)).filter(v=>v>0);
     r[t]={me,pos:me>0?1+vs.filter(v=>v>me).length:0,n:vs.length+(me>0?1:0)}}
   RK.pl={ts:Date.now(),r};return r}
 function rkTileText(r){const L=RKT_TABS.filter(([t])=>r[t].pos).map(([t,l])=>`${l||mName()}: ${r[t].pos}. miejsce z ${r[t].n}`);
@@ -2608,7 +2634,7 @@ function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}<
   <li><b>${ic('crown',14)} Turniej Trzech Króli, 1–14.01.</b> Trzy rundy pojedynków, a potem puchar dla najlepszej ósemki. Grają osoby z co najmniej 1 pkt w Sezonie 2026. Losowanie par 31.12 o 20:00. Zasady i wypisanie się: menu ☰ → Turnieje.</li>
   <li><b>${ic('star',14)} Plansza Gwiazdki.</b> W podsumowaniu 25.12 dotknij wiersza Gwiazdki, żeby rozwinąć planszę.</li>
   <li><b>${ic('tree',14)} Świąteczna choinka.</b> Od Wigilii do Sylwestra każde odgadnięte hasło wiesza na Twojej choince nową bombkę. Znajdziesz ją w podsumowaniu dnia, w menu ☰ i pod ikoną w nagłówku.</li>
-  <li><b>${ic('calx',14)} Sezon 2026.</b> W rankingu obok „Łącznie” jest zakładka Sezon 2026. Zamyka się 31.12 o 23:59, a każda bombka doda wtedy 15 pkt. Potem rusza Sezon 2027.</li>
+  <li><b>${ic('calx',14)} Sezon 2026.</b> W rankingu obok „Łącznie” jest zakładka Sezon 2026. Zamyka się 31.12 o 23:59, a każda bombka doda wtedy 15 pkt, także w zakładce „Łącznie”. Potem rusza Sezon 2027.</li>
   <li><b>${ic('swords',14)} Pojedynki pod ręką.</b> Nowa ikona w nagłówku z czerwoną kropką, gdy czeka na Ciebie wyzwanie, i przycisk „Pojedynek” w podsumowaniu dnia.</li></ul>
   <button class="linkbtn" id="nMore" aria-expanded="false" style="padding:4px 0">Więcej ▾</button>
   <ul class="news" id="nList" hidden>
@@ -2654,16 +2680,15 @@ const NY={t0:Date.parse('2027-01-01T00:00:00+01:00'),from:Date.parse('2026-12-31
       g.globalAlpha=1;c.style.opacity=el>DUR-3000?String(Math.max(0,(DUR-el)/3000)):'1';
       if(el<DUR)requestAnimationFrame(fr);else c.remove()}
     requestAnimationFrame(fr)},
-  card(){const v=SZ.mine('s6');
-    open(`<div class="step">Nowy Rok</div><h2><span style="color:#f5c542">${ic('spark',22)}</span> Szczęśliwego 2027!</h2><p>Sezon 2026 zamknięty. Twój wynik: <b>${v} pkt</b> (z bombkami).</p><div id="nyChamp"><p class="sub">Szukam mistrza Sezonu 2026…</p></div><p class="sub">Od dziś liczy się Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
+  card(){
+    open(`<div class="step">Nowy Rok</div><h2><span style="color:#f5c542">${ic('spark',22)}</span> Szczęśliwego 2027!</h2><p>Sezon 2026 zamknięty. Oto podium, razem z punktami za bombki:</p><div id="podBox"><p class="sub">Wczytuję podium Sezonu 2026…</p></div><p class="sub">Od dziś liczy się Sezon 2027. Punkty za bombki są też w zakładce „Łącznie”.</p>
     <div class="actions"><button class="main" id="aClose">Gramy w 2027!</button><button id="nyRk">Zobacz Sezon 2026</button></div>`);
     $('nyRk').onclick=()=>showRanking('s6');NY.boom();
-    fb().then(async({F,db})=>{const c=await SZ.load(F,db);let best=null;for(const id in c.m){const z=c.m[id],p=(+z.a||0)+15*(+c.bb[id]||0);if(!best||p>best.p)best={n:z.n,p}}
-      const el=$('nyChamp');if(el)el.innerHTML=best?`<p>${ic('trophy',16)} Mistrz Sezonu 2026: <b>${esc(best.n||'Gracz')}</b> (${best.p} pkt). Gratulacje!</p>`:'<p class="sub">Mistrza sprawdzisz w zakładce Sezon 2026.</p>'}).catch(()=>{const el=$('nyChamp');if(el)el.innerHTML='<p class="sub">Mistrza sprawdzisz w zakładce Sezon 2026.</p>'})}};
+    POD.fill()}};
 function showS26(){const k=todayKey(),last=k==='2026-12-31',v=SZ.vals(),nb=Object.keys((store.get('sd2_xmas',{})||{}).b||{}).length;
   open(`<div class="step">Sezon 2026</div><h2>${ic('calx',20)} ${last?'Dziś o 23:59 zamykamy Sezon 2026':'Sezon 2026 kończy się 31.12 o 23:59'}</h2>
   <p>Twój Sezon 2026: <b>${v.a} pkt</b>. Bombki na choince: <b>${nb}</b>${nb?' → przy zamknięciu dostaniesz <b>+'+nb*15+' pkt</b>':''}.</p>
-  <p>Każda bombka to 15 pkt doliczonych do tabeli Sezonu 2026. ${last?'Masz jeszcze dziś czas na kolejne bombki: hasła dnia i nadrobione hasła z dni 24–31.12.':'Do Sylwestra każde odgadnięte hasło z dni 24–31.12 dokłada bombkę, także nadrobione w archiwum.'} Wynik Sezonu 2026 zostanie potem zamrożony, a od 1 stycznia rusza Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
+  <p>Każda bombka to 15 pkt doliczonych do tabeli Sezonu 2026. ${last?'Masz jeszcze dziś czas na kolejne bombki: hasła dnia i nadrobione hasła z dni 24–31.12.':'Do Sylwestra każde odgadnięte hasło z dni 24–31.12 dokłada bombkę, także nadrobione w archiwum.'} Wynik Sezonu 2026 zostanie potem zamrożony, a od 1 stycznia rusza Sezon 2027. Punkty za bombki wejdą też do zakładki „Łącznie”.</p>
   <div class="actions"><button class="main" id="aClose">Gramy!</button><button id="s26Rk">Zobacz Sezon 2026</button></div>`);$('s26Rk').onclick=()=>showRanking('s6')}
 function greet(){if(!$('ov').hidden)return;const h=store.get('sd2_hist',{});
   if(store.get('sd2_ver','')!==VER){const nw=nvMM(store.get('sd2_ver',''))!==nvMM(VER);store.set('sd2_ver',VER);if(nw&&Object.keys(h).length){showNews();return}}
@@ -3075,7 +3100,11 @@ else if(startDuelFromHash()||startResultFromHash()){store.set('sd2_seen',true)}
 else if(!store.get('sd2_seen',false)){store.set('sd2_seen',true);store.set('sd2_ver',VER);showWelcome()}
 else if(store.get('sd2_moved',0))showMoved();
 else if(store.get('sd2_ver','')!==VER&&nvMM(store.get('sd2_ver',''))!==nvMM(VER)&&Object.keys(store.get('sd2_hist',{})).length){store.set('sd2_ver',VER);showNews()}
-else if(NY.due()){store.set('sd2_ny',1);NY.card()}else if(s26Due()){store.set('sd2_s26n',todayKey());showS26()}
+else if(NY.due()&&NY.busy())NY.pend=1;
+else if(NY.due()){store.set('sd2_ny',1);NY.card()}
+else if(POD.due()&&NY.busy())POD.pend=1;
+else if(POD.due())POD.start();
+else if(s26Due()){store.set('sd2_s26n',todayKey());showS26()}
 else if(wsDue()&&Object.keys(store.get('sd2_hist',{})).length){const k=wsDue();store.set('sd2_ws_seen',todayKey());showWordCard(k)}
 else if(done3(day)&&lvl!==3){showStats();TR.sum=Date.now()}
 else setTimeout(menuHint,800);
